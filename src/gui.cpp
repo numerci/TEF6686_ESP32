@@ -389,7 +389,7 @@ void doTheme() {  // Use this to put your own colors in: http://www.barth-dev.de
       PrimaryColorSmooth = GreenSmooth;
       SecondaryColor = Skyblue;
       SecondaryColorSmooth = SkyblueSmooth;
-      FrameColor = Grey;
+      FrameColor = PureGrey;
       GreyoutColor = BlackOlive;
       BackgroundColor = Black;
       ActiveColor = White;
