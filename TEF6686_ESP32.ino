@@ -29,6 +29,7 @@ using fs::FS;
 #include "src/rds.h"
 #include "src/touch.h"
 #include "src/logbook.h"
+#include "src/eibi.h"
 #include "src/rtc_rx8010.h"
 #include "src/splash.h"
 #include "src/audiocues.h"
@@ -62,6 +63,9 @@ bool dynamicspi = false;
 bool advancedRDS;
 bool afmethodBold;
 bool afpage;
+byte afcursor;                                                                                  // Selected entry on the AF/EON screen (discussion #425)
+int afhome;                                                                                     // Frequency before the first jump on the AF/EON screen, 0 = none
+bool afhomeclear;                                                                               // An EON jump was made, so RDS must be cleared on the way back
 bool afscreen;
 bool aftest;
 bool artheadold;
@@ -86,7 +90,6 @@ bool arsdisplay;
 byte freqInputBand;
 byte freqKeyFocus;
 const byte freqInputBands[5] = {BAND_FM, BAND_OIRT, BAND_LW, BAND_MW, BAND_SW};
-bool change;
 bool clockampm;
 bool compressedold;
 bool direction;
@@ -109,15 +112,15 @@ bool invertdisplay;
 bool leave;
 bool LowLevelInit;
 bool memorystore;
+bool keylock;                                                                                   // Front panel locked (discussion #353)
 bool memreset;
 bool memtune;
 bool menu;
 bool menuopen;
-bool mwstepsize;
+bool lwmwstepsize;
 #ifdef HAS_AIR_BAND
 bool airstepsize;
 #endif
-bool nobattery;
 bool NTPupdated;
 bool optenc;
 bool rdsflagreset;
@@ -128,7 +131,6 @@ bool RDSSPYUSB;
 bool RDSstatus;
 bool RDSstatusold;
 bool rdsstereoold;
-bool rotaryaccelerate = true;
 bool rtcset;
 bool scandxmode;
 bool scanholdflag;
@@ -144,6 +146,18 @@ bool setupmode;
 bool showclock;
 bool showlongps;
 bool usesquelch;
+bool pisquelch;
+bool fixedsquelch;                                                                              // Squelch at a fixed level instead of the potmeter (discussion #437)
+byte squelchlevel;                                                                              // That level plus 10: 0..99 = -10..89 dBuV, 100 = stereo only
+bool pisquelchblock;
+bool eontaswitch;                                                                               // EON TA switching enabled (discussion #411)
+bool eontaactive;                                                                               // Tuned away for an announcement on another network
+int eontahome;                                                                                  // Frequency to return to
+int eontatarget;                                                                                // Frequency of the announcing network
+uint16_t eontapi;                                                                               // PI expected on the other network
+unsigned long eontastart;                                                                       // When we switched
+unsigned long eontardstimer;                                                                    // Last moment RDS was seen on the other network
+unsigned long eontacooldown;                                                                    // Start of the 30 s cooldown after a return (also covers the first 30 s after boot)
 bool softmuteam;
 bool softmutefm;
 bool SQ;
@@ -156,7 +170,6 @@ bool touchrepeat = false;
 bool touch_detect;
 bool tuned;
 bool USBmode;
-bool XDRGTKdata;
 bool XDRGTKMuteScreen;
 bool XDRGTKTCP;
 bool XDRGTKUSB;
@@ -187,9 +200,7 @@ byte BWset;
 byte BWsettemp;
 byte BWsetAM;
 byte BWsetFM;
-byte BWsetRecall;
 byte BWsetOpen, iMSsetOpen, EQsetOpen;  // settings the bandwidth selector was opened with
-byte charwidth = 8;
 byte chipmodel;
 byte hardwaremodel;
 byte ContrastSet;
@@ -208,10 +219,9 @@ byte freqfont;
 byte amcodect;
 byte amcodectcount;
 byte amgain;
-byte freqoldcount;
 byte HighCutLevel;
 byte HighCutOffset;
-byte items[12] = {10, static_cast<byte>(dynamicspi ? 10 : 9), 7, 10, 10, 10, 9, 10, 10, 9, 4, 7};
+byte items[12] = {10, 10, 8, 10, 10, 10, 10, 10, 10, 9, 4, static_cast<byte>(dynamicspi ? 8 : 7)};
 byte iMSEQ;
 byte iMSset;
 byte language;
@@ -254,35 +264,28 @@ byte tot;
 byte tunemode;
 byte unit;
 byte spispeed;
-char buff[16];
+char buff[17];                      // 16 command characters plus the terminating NUL
 char eonpicodeold[20][6];
 char programTypePrevious[18];
 char rabbitearstime[100][21];
-const uint8_t* currentFont = nullptr;
 float vPerold;
 int ActiveColor;
 int ActiveColorSmooth;
 int AGC;
 int AMLevelOffset;
 int BackgroundColor;
-int BackgroundColor1;
-int BackgroundColor2;
-int BackgroundColor3;
-int BackgroundColor4;
-int BackgroundColor5;
 int BarSignificantColor;
 int BarInsignificantColor;
 int BatteryValueColor;
 int BatteryValueColorSmooth;
-int batupdatetimer;
+unsigned long batupdatetimer;
 int berPercentold;
 int BWAutoColor;
 int BWAutoColorSmooth;
 int BWOld;
-int bwupdatetimer;
+unsigned long bwupdatetimer;
 int DeEmphasis;
 int DisplayedSegments;
-int ForceMono;
 int FrameColor;
 int FreqColor;
 int FreqColorSmooth;
@@ -294,12 +297,10 @@ int InsignificantColorSmooth;
 int menuoption = ITEM1;
 int ModBarInsignificantColor;
 int ModBarSignificantColor;
-int MStatusold;
 bool modLevelForceRedraw = true;
-int offsetupdatetimer;
+unsigned long offsetupdatetimer;
 int OStatusold;
 int peakholdold;
-int peakholdtimer;
 int PrimaryColor;
 int PrimaryColorSmooth;
 int RDSColor;
@@ -309,27 +310,21 @@ int RDSDropoutColorSmooth;
 int SignificantColor;
 int SignificantColorSmooth;
 int StereoColor;
-int StereoColorSmooth;
 int WifiColorHigh;
 int WifiColorLow;
 int SquelchShow;
-int rotary;
-int rotarycounter;
-int rotarycounteraccelerator;
+volatile int rotary;                        // Written by the encoder interrupt handler
+volatile int rotarycounter;
+volatile int rotarycounteraccelerator;
 int rssi;
 int rssiold = 200;
-int scanner_filter;
 int SecondaryColor;
 int SecondaryColorSmooth;
-int SNRupdatetimer;
-int Sqstatusold;
+unsigned long SNRupdatetimer;
 int Squelch;
 int Squelchold;
 int SStatusold;
 int Stereostatus;
-int volume;
-int XDRBWset;
-int XDRBWsetold;
 int xPos;
 int xPos2;
 int xPos3;
@@ -356,7 +351,6 @@ int8_t VolSet;
 float batteryVold;
 IPAddress remoteip;
 String AIDString;
-String cryptedpassword;
 String ECColdString;
 String ECCString;
 String eonpsold[20];
@@ -376,14 +370,9 @@ String rds_date;
 String rds_dateold;
 String RDSSPYRDS;
 String RTold;
-String salt;
-String saltkey = "                ";
 String stationIDold;
 String stationStateold;
-String StereoStatusCommand;
-String StereoStatusCommandold;
 String SWMIBandstring = String();
-String SWMIBandstringold = String();
 String XDRGTK_key;
 String XDRGTKRDS;
 String XDRGTKRDSold;
@@ -395,9 +384,7 @@ uint16_t SWMIBandPosold;
 uint16_t TouchCalData[5];
 uint16_t USN;
 uint16_t WAM;
-uint8_t buff_pos;
 unsigned int ConverterSet;
-unsigned int freq_scan;
 unsigned int frequency;
 unsigned int frequency_OIRT;
 unsigned int frequency_AM;
@@ -439,9 +426,6 @@ unsigned int memstartfreq;
 unsigned int memstopfreq;
 unsigned int MWHighEdgeSet;
 unsigned int MWLowEdgeSet;
-unsigned int scanner_end;
-unsigned int scanner_start;
-unsigned int scanner_step;
 unsigned int SWHighEdgeSet;
 unsigned int SWLowEdgeSet;
 unsigned long afticker;
@@ -469,10 +453,9 @@ unsigned long rtplusticker;
 unsigned long rtplustickerhold;
 unsigned long rtticker;
 unsigned long rttickerhold;
-unsigned long rotarytimer;
+volatile unsigned long rotarytimer;
 unsigned long scantimer;
 unsigned long screensavertimer;
-unsigned long signalstatustimer;
 unsigned long tottimer;
 unsigned long tuningtimer;
 unsigned long udplogtimer;
@@ -517,6 +500,8 @@ static void TunerBootTask(void *) {
   tunerBoot.done = true;
   vTaskDelete(NULL);
 }
+
+void IRAM_ATTR read_encoder();                                                                // The attribute goes on the prototype only; a second IRAM_ATTR on the definition would be ignored
 
 void setup() {
   WRITE_PERI_REG(RTC_CNTL_BROWN_OUT_REG, 0);
@@ -597,6 +582,11 @@ void setup() {
   RabbitearsUser = EEPROM.readString(EE_STRING_RABBITEARSUSER);
   RabbitearsPassword = EEPROM.readString(EE_STRING_RABBITEARSPASSWORD);
   usesquelch = EEPROM.readByte(EE_BYTE_USESQUELCH);
+  pisquelch = EEPROM.readByte(EE_BYTE_PISQUELCH) == 1;
+  fixedsquelch = EEPROM.readByte(EE_BYTE_FIXEDSQUELCH) == 1;
+  squelchlevel = EEPROM.readByte(EE_BYTE_SQUELCHLEVEL);
+  if (squelchlevel > 100) squelchlevel = 30;                                                    // Fresh EEPROM byte: 20 dBuV
+  eontaswitch = EEPROM.readByte(EE_BYTE_EONTA) == 1;
   showmodulation = EEPROM.readByte(EE_BYTE_SHOWMODULATION);
   amnb = EEPROM.readByte(EE_BYTE_AM_NB);
   fmnb = EEPROM.readByte(EE_BYTE_FM_NB);
@@ -631,7 +621,7 @@ void setup() {
   nowToggleSWMIBand = EEPROM.readByte(EE_BYTE_BANDAUTOSW);
   radio.rds.fastps = EEPROM.readByte(EE_BYTE_FASTPS);
   tot = EEPROM.readByte(EE_BYTE_TOT);
-  mwstepsize = EEPROM.readByte(EE_BYTE_MWREGION);
+  lwmwstepsize = EEPROM.readByte(EE_BYTE_MWREGION);
 #ifdef HAS_AIR_BAND
   airstepsize = EEPROM.readByte(EE_BYTE_AIRSTEPSIZE);
 #endif
@@ -680,10 +670,14 @@ void setup() {
 
   LWLowEdgeSet = FREQ_LW_LOW_EDGE_MIN;
   LWHighEdgeSet = FREQ_LW_HIGH_EDGE_MAX;
-  MWLowEdgeSet = mwstepsize == false ? FREQ_MW_LOW_EDGE_MIN_9K : FREQ_MW_LOW_EDGE_MIN_10K;
-  MWHighEdgeSet = mwstepsize == false ? FREQ_MW_HIGH_EDGE_MAX_9K : FREQ_MW_HIGH_EDGE_MAX_10K;
+  MWLowEdgeSet = lwmwstepsize == false ? FREQ_MW_LOW_EDGE_MIN_9K : FREQ_MW_LOW_EDGE_MIN_10K;
+  MWHighEdgeSet = lwmwstepsize == false ? FREQ_MW_HIGH_EDGE_MAX_9K : FREQ_MW_HIGH_EDGE_MAX_10K;
   SWLowEdgeSet = FREQ_SW_LOW_EDGE_MIN;
   SWHighEdgeSet = FREQ_SW_HIGH_EDGE_MAX;
+#ifdef HAS_AIR_BAND
+  AIRLowEdgeSet = FREQ_AIR_LOW_EDGE_MIN;
+  AIRHighEdgeSet = FREQ_AIR_HIGH_EDGE_MIN;
+#endif
   LowEdgeOIRTSet = FREQ_FM_OIRT_START;
   HighEdgeOIRTSet = FREQ_FM_OIRT_END;
 
@@ -702,6 +696,7 @@ void setup() {
   }
 
   if (USBmode) Serial.begin(19200); else Serial.begin(115200);
+  Serial.setTimeout(100);                                                                       // readStringUntil() waits at most 100 ms for a line end
 
   if (iMSset && EQset) iMSEQ = 2;
   else if (!iMSset && EQset) iMSEQ = 3;
@@ -724,7 +719,7 @@ void setup() {
       }
       break;
     case BAND_OIRT:
-      if (frequency % FREQ_OIRT_STEP_30K != 2) {
+      if (frequency_OIRT % FREQ_OIRT_STEP_30K != 2) {
         Round30K(frequency_OIRT);
       }
       break;
@@ -761,38 +756,11 @@ void setup() {
 
   SPIFFS.begin(true);
 
-  FrequencySprite.createSprite(200, 50);
-  FrequencySprite.setTextDatum(TR_DATUM);
-  FrequencySprite.setSwapBytes(true);
-  FrequencySprite.setTextWrap(false);
-
-  RDSSprite.createSprite(165, 19);
-  RDSSprite.setTextDatum(TL_DATUM);
-  RDSSprite.setTextWrap(false);
-
-  PSSprite.createSprite(150, 32);
-  PSSprite.setTextDatum(TL_DATUM);
-  PSSprite.setSwapBytes(true);
-  PSSprite.setTextWrap(false);
-
-  SquelchSprite.createSprite(27, 19);
-  SquelchSprite.setTextDatum(TL_DATUM);
-  SquelchSprite.setSwapBytes(true);
-  SquelchSprite.setTextWrap(false);
-
-  FullLineSprite.createSprite(308, 19);
-  FullLineSprite.setSwapBytes(true);
-  FullLineSprite.setTextWrap(false);
+  RestoreMainSprites();
 
   OneBigLineSprite.createSprite(270, 30);
   OneBigLineSprite.setSwapBytes(true);
   OneBigLineSprite.setTextWrap(false);
-
-  SignalSprite.createSprite(80, 48);
-  SignalSprite.setTextColor(PrimaryColor, PrimaryColorSmooth, false);
-  SignalSprite.setTextDatum(TR_DATUM);
-  SignalSprite.setSwapBytes(true);
-  SignalSprite.setTextWrap(false);
 
   UpdateFonts(0);
 
@@ -1024,7 +992,8 @@ void loop() {
       udplogtimer = millis();
     }
 
-    if (millis() >= NTPtimer + 1800000) {
+    // Every 30 minutes, or sooner after a failed sync (see ntpInterval).
+    if (millis() - NTPtimer >= ntpInterval()) {
       NTPupdate();
       NTPtimer = millis();
     }
@@ -1079,7 +1048,7 @@ void loop() {
     if (shouldScan) {
       if (scanmute && scanholdonsignal) {
         radio.setMute();
-        if (!screenmute) tft.drawBitmap(249, 4, Speaker, 28, 24, PrimaryColor);
+        if (!screenmute) drawIcon(249, 4, Speaker, 28, 24, PrimaryColor);
         SQ = true;
       }
       scanholdflag = false;
@@ -1112,7 +1081,7 @@ void loop() {
       if (scanmute && scanholdonsignal) {
         radio.setUnMute();
         SQ = false;
-        if (!screenmute) tft.drawBitmap(249, 4, Speaker, 28, 24, GreyoutColor);
+        if (!screenmute) drawIcon(249, 4, Speaker, 28, 24, GreyoutColor);
       }
     }
 
@@ -1169,7 +1138,7 @@ void loop() {
       if (radio.af_counter == 0) {
         if (findMemoryAF && radio.rds.correctPI != 0 && tunemode == TUNE_MEM && (USN > 250 || WAM > 250)) {
           radio.setMute();
-          tft.drawBitmap(249, 4, Speaker, 28, 24, PrimaryColor);
+          drawIcon(249, 4, Speaker, 28, 24, PrimaryColor);
           SQ = true;
           if (!screenmute) {
             if (advancedRDS) {
@@ -1213,7 +1182,7 @@ void loop() {
 
           radio.setUnMute();
           SQ = false;
-          tft.drawBitmap(249, 4, Speaker, 28, 24, GreyoutColor);
+          drawIcon(249, 4, Speaker, 28, 24, GreyoutColor);
         }
         findMemoryAF = false;
       } else {
@@ -1256,7 +1225,7 @@ void loop() {
         }
       }
 
-      if (band == BAND_FM && millis() >= aftimer + 10000) {
+      if (millis() - aftimer >= 10000) {                                                       // band == BAND_FM is already tested above
         aftimer = millis();
         if (USN > 150 || WAM > 150) {
           frequency = radio.TestAF();
@@ -1341,7 +1310,7 @@ void loop() {
         tftPrint(ALEFT, "RT:", 3, 221, GreyoutColor, BackgroundColor, 16);
         tftPrint(ALEFT, "PTY:", 3, 163, GreyoutColor, BackgroundColor, 16);
         tft.drawLine(16, 143, 189, 143, GreyoutColor);
-        tft.drawBitmap(68, 5, RDSLogo, 35, 22, GreyoutColor);
+        drawIcon(68, 5, RDSLogo, 35, 22, GreyoutColor);
       }
       modLevelForceRedraw = true;
       LowLevelInit = false;
@@ -1350,7 +1319,7 @@ void loop() {
     if (!BWtune && !freqkeypadtune && !freqBandPicker && !menu && (screenmute || radio.rds.correctPI != 0)) readRds();
     if (millis() >= lowsignaltimer + 300) {
       lowsignaltimer = millis();
-      if (af || (!screenmute || (screenmute && (XDRGTKTCP || XDRGTKUSB)))) {
+      if (af || !screenmute || XDRGTKTCP || XDRGTKUSB) {
         if (band < BAND_GAP) {
           radio.getStatus(SStatus, USN, WAM, OStatus, BW, MStatus, CN);
         } else {
@@ -1364,7 +1333,7 @@ void loop() {
     }
 
   } else {
-    if (af || (!screenmute || (screenmute && (XDRGTKTCP || XDRGTKUSB)))) {
+    if (af || !screenmute || XDRGTKTCP || XDRGTKUSB) {
       if (band < BAND_GAP) {
         radio.getStatus(SStatus, USN, WAM, OStatus, BW, MStatus, CN);
       } else {
@@ -1380,7 +1349,9 @@ void loop() {
   }
   }
 
-  if (rotary == -1) {
+  if (keylock) KeyLockInput();                                                                  // Swallows every local input but MODE + BAND
+
+  if (rotary == -1 && !keylock) {
     tottimer = millis();
     if (batteryWarningActive) {
       batteryWarningActive = false;
@@ -1390,11 +1361,11 @@ void loop() {
         rotary = 0;
         WakeToSleep(REVERSE);
       } else {
-        if (BWtune) doBWtuneUp(); else if (freqBandPicker) FreqPickerMove(true); else if (freqkeypadtune) FreqInputMove(true); else KeyUp();
+        if (BWtune) BWSelectorMove(true); else if (freqBandPicker) FreqPickerMove(true); else if (freqkeypadtune) FreqInputMove(true); else KeyUp();
       }
     } else {
-      if (BWtune) doBWtuneUp(); else if (freqBandPicker) FreqPickerMove(true); else if (freqkeypadtune) FreqInputMove(true); else KeyUp();
-      if (rotaryaccelerate && rotarycounter > 2 && !BWtune && !freqkeypadtune && !freqBandPicker && !menu) {
+      if (BWtune) BWSelectorMove(true); else if (freqBandPicker) FreqPickerMove(true); else if (freqkeypadtune) FreqInputMove(true); else KeyUp();
+      if (rotarycounter > 2 && !BWtune && !freqkeypadtune && !freqBandPicker && !menu) {
         for (int i = 0; i < rotarycounteraccelerator; i++) KeyUp();
         rotarycounter = 0;
       }
@@ -1402,7 +1373,7 @@ void loop() {
     }
   }
 
-  if (rotary == 1) {
+  if (rotary == 1 && !keylock) {
     tottimer = millis();
     if (batteryWarningActive) {
       batteryWarningActive = false;
@@ -1412,11 +1383,11 @@ void loop() {
         rotary = 0;
         WakeToSleep(REVERSE);
       } else {
-        if (BWtune) doBWtuneDown(); else if (freqBandPicker) FreqPickerMove(false); else if (freqkeypadtune) FreqInputMove(false); else KeyDown();
+        if (BWtune) BWSelectorMove(false); else if (freqBandPicker) FreqPickerMove(false); else if (freqkeypadtune) FreqInputMove(false); else KeyDown();
       }
     } else {
-      if (BWtune) doBWtuneDown(); else if (freqBandPicker) FreqPickerMove(false); else if (freqkeypadtune) FreqInputMove(false); else KeyDown();
-      if (rotaryaccelerate && rotarycounter > 2 && !BWtune && !freqkeypadtune && !freqBandPicker && !menu) {
+      if (BWtune) BWSelectorMove(false); else if (freqBandPicker) FreqPickerMove(false); else if (freqkeypadtune) FreqInputMove(false); else KeyDown();
+      if (rotarycounter > 2 && !BWtune && !freqkeypadtune && !freqBandPicker && !menu) {
         for (int i = 0; i < rotarycounteraccelerator; i++) KeyDown();
         rotarycounter = 0;
       }
@@ -1458,6 +1429,11 @@ void loop() {
         while (digitalRead(ROTARY_BUTTON) == LOW) delay(50);
       } else if (freqkeypadtune) {
         FreqInputAction(freqKeyFocus);
+        while (digitalRead(ROTARY_BUTTON) == LOW) delay(50);
+      } else if (afscreen && !menu && !BWtune && !scandxmode) {
+        unsigned long counterold = millis();                                                    // Short press tunes to the selection (discussion #425)
+        while (digitalRead(ROTARY_BUTTON) == LOW && millis() - counterold <= 1000);
+        if (eonmapshown) EONMapClose(); else if (millis() - counterold < 1000) AFCursorTune(); else AFCursorHome();   // Long press returns to where we started
         while (digitalRead(ROTARY_BUTTON) == LOW) delay(50);
       } else if (!afscreen && !rdsstatscreen) {
         ButtonPress();
@@ -1512,7 +1488,10 @@ void loop() {
     keypadpolltimer = millis();
     int num;
     num = GetNum();
-    if (num != -1)
+    if (num != -1 && keylock) {
+      if (screensavertriggered) WakeToSleep(REVERSE); else KeyLockFlash();
+    } else if (num == 127) NumpadBackspace();
+    else if (num != -1)
     {
       if (screensavertriggered) WakeToSleep(REVERSE);
       if (!screenmute && !BWtune && !freqkeypadtune && !freqBandPicker && !menu && !advancedRDS && !rdsstatscreen && !afscreen)
@@ -1535,6 +1514,7 @@ void loop() {
 void GetData() {
   if (!afscreen && !rdsstatscreen) ShowSignalLevel();
   if (!BWtune && !freqkeypadtune && !freqBandPicker && !menu && !rdsstatscreen) showPS();
+  if (band > BAND_GAP && !BWtune && !freqkeypadtune && !freqBandPicker && !menu && !screenmute) EibiShow();
 
   if (band < BAND_GAP && !BWtune && !freqkeypadtune && !freqBandPicker && !menu) {
     if (advancedRDS && !afscreen && !rdsstatscreen && !screenmute) ShowAdvancedRDS();
@@ -1545,7 +1525,12 @@ void GetData() {
       showPTY();
       showECC();
       showRadioText();
-      if (millis() >= tuningtimer + 200) doAF();
+      if (millis() >= tuningtimer + 200 && !eontaactive) doAF();
+    }
+    doEONTA();
+    if (radio.afeonrebuilt) {                                                                   // The AF and EON tables were rebuilt after a jump from the AF screen
+      radio.afeonrebuilt = false;
+      if (afscreen) BuildAFScreen();
     }
     showPI();
   }
@@ -1875,7 +1860,7 @@ void ToggleBand(byte nowBand) {
         band = BAND_MW;
       } else if (bandAM == AM_BAND_LW_SW_AIR || bandAM == AM_BAND_LW_SW) {
         band = BAND_SW;
-      } else if (bandAM == AM_BAND_LW_MW_AIR || bandAM == AM_BAND_LW_SW_AIR || bandAM == AM_BAND_LW_AIR) {
+      } else if (bandAM == AM_BAND_LW_AIR) {
         band = BAND_AIR;
       } else if (bandAM == AM_BAND_LW || bandAM == AM_BAND_NONE) {
         AMjumptoFM();
@@ -1989,7 +1974,13 @@ void BANDBUTTONPress() {
       unsigned long counterold = millis();
       unsigned long counter = millis();
       if (!BWtune && !freqkeypadtune && !freqBandPicker && !menu) {
-        while (digitalRead(BANDBUTTON) == LOW && counter - counterold <= 1000) counter = millis();
+        while (digitalRead(BANDBUTTON) == LOW && counter - counterold <= 1000) {
+          counter = millis();
+          if (digitalRead(MODEBUTTON) == LOW) {                                                 // BAND + MODE: key lock (discussion #353)
+            KeyLockToggle();
+            return;
+          }
+        }
 
         if (counter - counterold < 1000) {
           if (afscreen || rdsstatscreen) {
@@ -2147,7 +2138,6 @@ void DivdeSWMIBand() {
   } else {
     if (SWMIBandPos > SW_MI_BAND_GAP) {
       SWMIBandPosold = SWMIBandPos;
-      SWMIBandstringold = (String) "" + SWMIBandPosold + " m";
     }
     SWMIBandPos = SW_MI_BAND_GAP;
   }
@@ -2171,13 +2161,11 @@ void ToggleSWMIBand(bool frequencyup) {
       break;
     case SW_MI_BAND_11M:
       if (frequencyup) {
-        SWMIBandstringold = (String) "" + SWMIBandPosold + " m";
         SWMIBandPos = SW_MI_BAND_160M;
         SWMIBandPosold = SWMIBandPos;
         SWMIBandstring = (String) "" + SWMIBandPos + " m";
         frequency_AM = frequency_MIBand_160M == 0 ? FREQ_SW_160M_START : frequency_MIBand_160M;
       } else {
-        SWMIBandstringold = (String) "" + SWMIBandPosold + " m";
         SWMIBandPos = SW_MI_BAND_13M;
         SWMIBandPosold = SWMIBandPos;
         SWMIBandstring = (String) "" + SWMIBandPos + " m";
@@ -2188,13 +2176,11 @@ void ToggleSWMIBand(bool frequencyup) {
       break;
     case SW_MI_BAND_13M:
       if (frequencyup) {
-        SWMIBandstringold = (String) "" + SWMIBandPosold + " m";
         SWMIBandPos = SW_MI_BAND_11M;
         SWMIBandPosold = SWMIBandPos;
         SWMIBandstring = (String) "" + SWMIBandPos + " m";
         frequency_AM = frequency_MIBand_11M == 0 ? FREQ_SW_11M_START : frequency_MIBand_11M;
       } else {
-        SWMIBandstringold = (String) "" + SWMIBandPosold + " m";
         SWMIBandPos = SW_MI_BAND_15M;
         SWMIBandPosold = SWMIBandPos;
         SWMIBandstring = (String) "" + SWMIBandPos + " m";
@@ -2205,13 +2191,11 @@ void ToggleSWMIBand(bool frequencyup) {
       break;
     case SW_MI_BAND_15M:
       if (frequencyup) {
-        SWMIBandstringold = (String) "" + SWMIBandPosold + " m";
         SWMIBandPos = SW_MI_BAND_13M;
         SWMIBandPosold = SWMIBandPos;
         SWMIBandstring = (String) "" + SWMIBandPos + " m";
         frequency_AM = frequency_MIBand_13M == 0 ? FREQ_SW_13M_START : frequency_MIBand_13M;
       } else {
-        SWMIBandstringold = (String) "" + SWMIBandPosold + " m";
         SWMIBandPos = SW_MI_BAND_16M;
         SWMIBandPosold = SWMIBandPos;
         SWMIBandstring = (String) "" + SWMIBandPos + " m";
@@ -2222,13 +2206,11 @@ void ToggleSWMIBand(bool frequencyup) {
       break;
     case SW_MI_BAND_16M:
       if (frequencyup) {
-        SWMIBandstringold = (String) "" + SWMIBandPosold + " m";
         SWMIBandPos = SW_MI_BAND_15M;
         SWMIBandPosold = SWMIBandPos;
         SWMIBandstring = (String) "" + SWMIBandPos + " m";
         frequency_AM = frequency_MIBand_15M == 0 ? FREQ_SW_15M_START : frequency_MIBand_15M;
       } else {
-        SWMIBandstringold = (String) "" + SWMIBandPosold + " m";
         SWMIBandPos = SW_MI_BAND_19M;
         SWMIBandPosold = SWMIBandPos;
         SWMIBandstring = (String) "" + SWMIBandPos + " m";
@@ -2239,13 +2221,11 @@ void ToggleSWMIBand(bool frequencyup) {
       break;
     case SW_MI_BAND_19M:
       if (frequencyup) {
-        SWMIBandstringold = (String) "" + SWMIBandPosold + " m";
         SWMIBandPos = SW_MI_BAND_16M;
         SWMIBandPosold = SWMIBandPos;
         SWMIBandstring = (String) "" + SWMIBandPos + " m";
         frequency_AM = frequency_MIBand_16M == 0 ? FREQ_SW_16M_START : frequency_MIBand_16M;
       } else {
-        SWMIBandstringold = (String) "" + SWMIBandPosold + " m";
         SWMIBandPos = SW_MI_BAND_22M;
         SWMIBandPosold = SWMIBandPos;
         SWMIBandstring = (String) "" + SWMIBandPos + " m";
@@ -2256,13 +2236,11 @@ void ToggleSWMIBand(bool frequencyup) {
       break;
     case SW_MI_BAND_22M:
       if (frequencyup) {
-        SWMIBandstringold = (String) "" + SWMIBandPosold + " m";
         SWMIBandPos = SW_MI_BAND_19M;
         SWMIBandPosold = SWMIBandPos;
         SWMIBandstring = (String) "" + SWMIBandPos + " m";
         frequency_AM = frequency_MIBand_19M == 0 ? FREQ_SW_19M_START : frequency_MIBand_19M;
       } else {
-        SWMIBandstringold = (String) "" + SWMIBandPosold + " m";
         SWMIBandPos = SW_MI_BAND_25M;
         SWMIBandPosold = SWMIBandPos;
         SWMIBandstring = (String) "" + SWMIBandPos + " m";
@@ -2273,13 +2251,11 @@ void ToggleSWMIBand(bool frequencyup) {
       break;
     case SW_MI_BAND_25M:
       if (frequencyup) {
-        SWMIBandstringold = (String) "" + SWMIBandPosold + " m";
         SWMIBandPos = SW_MI_BAND_22M;
         SWMIBandPosold = SWMIBandPos;
         SWMIBandstring = (String) "" + SWMIBandPos + " m";
         frequency_AM = frequency_MIBand_22M == 0 ? FREQ_SW_22M_START : frequency_MIBand_22M;
       } else {
-        SWMIBandstringold = (String) "" + SWMIBandPosold + " m";
         SWMIBandPos = SW_MI_BAND_31M;
         SWMIBandPosold = SWMIBandPos;
         SWMIBandstring = (String) "" + SWMIBandPos + " m";
@@ -2290,13 +2266,11 @@ void ToggleSWMIBand(bool frequencyup) {
       break;
     case SW_MI_BAND_31M:
       if (frequencyup) {
-        SWMIBandstringold = (String) "" + SWMIBandPosold + " m";
         SWMIBandPos = SW_MI_BAND_25M;
         SWMIBandPosold = SWMIBandPos;
         SWMIBandstring = (String) "" + SWMIBandPos + " m";
         frequency_AM = frequency_MIBand_25M == 0 ? FREQ_SW_25M_START : frequency_MIBand_25M;
       } else {
-        SWMIBandstringold = (String) "" + SWMIBandPosold + " m";
         SWMIBandPos = SW_MI_BAND_41M;
         SWMIBandPosold = SWMIBandPos;
         SWMIBandstring = (String) "" + SWMIBandPos + " m";
@@ -2307,13 +2281,11 @@ void ToggleSWMIBand(bool frequencyup) {
       break;
     case SW_MI_BAND_41M:
       if (frequencyup) {
-        SWMIBandstringold = (String) "" + SWMIBandPosold + " m";
         SWMIBandPos = SW_MI_BAND_31M;
         SWMIBandPosold = SWMIBandPos;
         SWMIBandstring = (String) "" + SWMIBandPos + " m";
         frequency_AM = frequency_MIBand_31M == 0 ? FREQ_SW_31M_START : frequency_MIBand_31M;
       } else {
-        SWMIBandstringold = (String) "" + SWMIBandPosold + " m";
         SWMIBandPos = SW_MI_BAND_49M;
         SWMIBandPosold = SWMIBandPos;
         SWMIBandstring = (String) "" + SWMIBandPos + " m";
@@ -2324,13 +2296,11 @@ void ToggleSWMIBand(bool frequencyup) {
       break;
     case SW_MI_BAND_49M:
       if (frequencyup) {
-        SWMIBandstringold = (String) "" + SWMIBandPosold + " m";
         SWMIBandPos = SW_MI_BAND_41M;
         SWMIBandPosold = SWMIBandPos;
         SWMIBandstring = (String) "" + SWMIBandPos + " m";
         frequency_AM = frequency_MIBand_41M == 0 ? FREQ_SW_41M_START : frequency_MIBand_41M;
       } else {
-        SWMIBandstringold = (String) "" + SWMIBandPosold + " m";
         SWMIBandPos = SW_MI_BAND_60M;
         SWMIBandPosold = SWMIBandPos;
         SWMIBandstring = (String) "" + SWMIBandPos + " m";
@@ -2341,13 +2311,11 @@ void ToggleSWMIBand(bool frequencyup) {
       break;
     case SW_MI_BAND_60M:
       if (frequencyup) {
-        SWMIBandstringold = (String) "" + SWMIBandPosold + " m";
         SWMIBandPos = SW_MI_BAND_49M;
         SWMIBandPosold = SWMIBandPos;
         SWMIBandstring = (String) "" + SWMIBandPos + " m";
         frequency_AM = frequency_MIBand_49M == 0 ? FREQ_SW_49M_START : frequency_MIBand_49M;
       } else {
-        SWMIBandstringold = (String) "" + SWMIBandPosold + " m";
         SWMIBandPos = SW_MI_BAND_75M;
         SWMIBandPosold = SWMIBandPos;
         SWMIBandstring = (String) "" + SWMIBandPos + " m";
@@ -2358,13 +2326,11 @@ void ToggleSWMIBand(bool frequencyup) {
       break;
     case SW_MI_BAND_75M:
       if (frequencyup) {
-        SWMIBandstringold = (String) "" + SWMIBandPosold + " m";
         SWMIBandPos = SW_MI_BAND_60M;
         SWMIBandPosold = SWMIBandPos;
         SWMIBandstring = (String) "" + SWMIBandPos + " m";
         frequency_AM = frequency_MIBand_60M == 0 ? FREQ_SW_60M_START : frequency_MIBand_60M;
       } else {
-        SWMIBandstringold = (String) "" + SWMIBandPosold + " m";
         SWMIBandPos = SW_MI_BAND_90M;
         SWMIBandPosold = SWMIBandPos;
         SWMIBandstring = (String) "" + SWMIBandPos + " m";
@@ -2375,13 +2341,11 @@ void ToggleSWMIBand(bool frequencyup) {
       break;
     case SW_MI_BAND_90M:
       if (frequencyup) {
-        SWMIBandstringold = (String) "" + SWMIBandPosold + " m";
         SWMIBandPos = SW_MI_BAND_75M;
         SWMIBandPosold = SWMIBandPos;
         SWMIBandstring = (String) "" + SWMIBandPos + " m";
         frequency_AM = frequency_MIBand_75M == 0 ? FREQ_SW_75M_START : frequency_MIBand_75M;
       } else {
-        SWMIBandstringold = (String) "" + SWMIBandPosold + " m";
         SWMIBandPos = SW_MI_BAND_120M;
         SWMIBandPosold = SWMIBandPos;
         SWMIBandstring = (String) "" + SWMIBandPos + " m";
@@ -2392,13 +2356,11 @@ void ToggleSWMIBand(bool frequencyup) {
       break;
     case SW_MI_BAND_120M:
       if (frequencyup) {
-        SWMIBandstringold = (String) "" + SWMIBandPosold + " m";
         SWMIBandPos = SW_MI_BAND_90M;
         SWMIBandPosold = SWMIBandPos;
         SWMIBandstring = (String) "" + SWMIBandPos + " m";
         frequency_AM = frequency_MIBand_90M == 0 ? FREQ_SW_90M_START : frequency_MIBand_90M;
       } else {
-        SWMIBandstringold = (String) "" + SWMIBandPosold + " m";
         SWMIBandPos = SW_MI_BAND_160M;
         SWMIBandPosold = SWMIBandPos;
         SWMIBandstring = (String) "" + SWMIBandPos + " m";
@@ -2409,17 +2371,15 @@ void ToggleSWMIBand(bool frequencyup) {
       break;
     case SW_MI_BAND_160M:
       if (frequencyup) {
-        SWMIBandstringold = (String) "" + SWMIBandPosold + " m";
         SWMIBandPos = SW_MI_BAND_120M;
         SWMIBandPosold = SWMIBandPos;
         SWMIBandstring = (String) "" + SWMIBandPos + " m";
         frequency_AM = frequency_MIBand_120M == 0 ? FREQ_SW_120M_START : frequency_MIBand_120M;
       } else {
-        SWMIBandstringold = (String) "" + SWMIBandPosold + " m";
         SWMIBandPos = SW_MI_BAND_11M;
         SWMIBandPosold = SWMIBandPos;
         SWMIBandstring = (String) "" + SWMIBandPos + " m";
-        frequency_AM = frequency_MIBand_11M == 0 ? FREQ_SW_49M_END : frequency_MIBand_11M;
+        frequency_AM = frequency_MIBand_11M == 0 ? FREQ_SW_11M_END : frequency_MIBand_11M;
       }
       radio.SetFreqAM(frequency_AM);
       frequency_SW = frequency_AM;
@@ -2428,13 +2388,14 @@ void ToggleSWMIBand(bool frequencyup) {
 }
 
 void SelectBand() {
+  EibiClear();
   if (afscreen || advancedRDS || rdsstatscreen) {
     BuildDisplay();
     freq_in = 0;
   }
 
   if (band > BAND_GAP) {
-    if (!screenmute) tft.drawBitmap(249, 4, Speaker, 28, 24, GreyoutColor);
+    if (!screenmute) drawIcon(249, 4, Speaker, 28, 24, GreyoutColor);
     if (tunemode == TUNE_MI_BAND && band != BAND_SW) tunemode = TUNE_MAN;
     BWreset = true;
     BWset = BWsetAM;
@@ -2471,14 +2432,13 @@ void SelectBand() {
       tftPrint(ALEFT, "PS:", 3, 193, GreyoutColor, BackgroundColor, 16);
       tftPrint(ALEFT, "RT:", 3, 221, GreyoutColor, BackgroundColor, 16);
       tftPrint(ALEFT, "PTY:", 3, 163, GreyoutColor, BackgroundColor, 16);
-      tft.drawBitmap(68, 5, RDSLogo, 35, 22, GreyoutColor);
+      drawIcon(68, 5, RDSLogo, 35, 22, GreyoutColor);
       tft.fillRoundRect(249, 57, 30, 18, 2, GreyoutColor);
       tftPrint(ACENTER, "iMS", 265, 59, BackgroundColor, GreyoutColor, 16);
       tft.fillRoundRect(287, 57, 30, 18, 2, GreyoutColor);
       tftPrint(ACENTER, "EQ", 301, 59, BackgroundColor, GreyoutColor, 16);
       tftReplace(ALEFT, "MHz", "kHz", 258, 76, ActiveColor, ActiveColorSmooth, BackgroundColor, 28);
       // todo
-      // if (band == AM_BAND_AIR) tftPrint(ALEFT, "MHz", 258, 76, ActiveColor, ActiveColorSmooth, 28);
       // else tftPrint(ALEFT, "KHz", 258, 76, ActiveColor, ActiveColorSmooth, 28);
     }
   } else {
@@ -2569,7 +2529,7 @@ void BWButtonPress() {
     } else {
       if (!usesquelch) radio.setUnMute();
       if (!BWtune && !freqkeypadtune && !freqBandPicker && !menu) {
-        if (!screenmute) tft.drawBitmap(249, 4, Speaker, 28, 24, GreyoutColor);
+        if (!screenmute) drawIcon(249, 4, Speaker, 28, 24, GreyoutColor);
         unsigned long counterold = millis();
         unsigned long counter = millis();
         while (digitalRead(BWBUTTON) == LOW && counter - counterold <= 1000) counter = millis();
@@ -2593,22 +2553,24 @@ void BWButtonPress() {
 void doStereoToggle() {
   if (StereoToggle) {
     if (!screenmute) {
-      tft.drawBitmap(32, 5, Stereo, 32, 22, BackgroundColor);
-      tft.drawBitmap(38, 5, Mono, 22, 22, SecondaryColor);
+      drawIcon(32, 5, Stereo, 32, 22, BackgroundColor);
+      drawIcon(38, 5, Mono, 22, 22, SecondaryColor);
     }
     radio.setMono(true);
     StereoToggle = false;
   } else {
     if (!screenmute) {
-      tft.drawBitmap(38, 5, Mono, 22, 22, BackgroundColor);
-      tft.drawBitmap(32, 5, Stereo, 32, 22, GreyoutColor);
+      drawIcon(38, 5, Mono, 22, 22, BackgroundColor);
+      drawIcon(32, 5, Stereo, 32, 22, GreyoutColor);
     }
     radio.setMono(false);
     Stereostatusold = false;
     StereoToggle = true;
   }
-  EEPROM.writeByte(EE_BYTE_STEREO, StereoToggle);
-  EEPROM.commit();
+  if (!XDRGTKUSB && !XDRGTKTCP) {                                                               // Remote clients toggle freely; the user's own setting stays in EEPROM
+    EEPROM.writeByte(EE_BYTE_STEREO, StereoToggle);
+    EEPROM.commit();
+  }
   cueOnOff(StereoToggle);
 }
 
@@ -2668,12 +2630,18 @@ void ModeButtonPress() {
     } else {
       if (!BWtune && !freqkeypadtune && !freqBandPicker && !menu) {
         if (!screenmute) {
-          tft.drawBitmap(249, 4, Speaker, 28, 24, GreyoutColor);
+          drawIcon(249, 4, Speaker, 28, 24, GreyoutColor);
         }
         memorystore = false;
         unsigned long counterold = millis();
         unsigned long counter = millis();
-        while (digitalRead(MODEBUTTON) == LOW && counter - counterold <= 1000) counter = millis();
+        while (digitalRead(MODEBUTTON) == LOW && counter - counterold <= 1000) {
+          counter = millis();
+          if (digitalRead(BANDBUTTON) == LOW) {                                                 // MODE + BAND: key lock (discussion #353)
+            KeyLockToggle();
+            return;
+          }
+        }
 
         if (counter - counterold <= 1000) {
           doTuneMode();
@@ -2683,7 +2651,7 @@ void ModeButtonPress() {
             menupage = INDEX;
             menuitem = 0;
 #ifdef DYNAMIC_SPI_SPEED
-            if (spispeed == 7) tft.setSPISpeed(40);
+            if (spispeed == SPI_SPEED_AUTO) tft.setSPISpeed(40);
 #endif
             PSSprite.unloadFont();
             if (language == LANGUAGE_CHS) PSSprite.loadFont(FONT16_CHS); else PSSprite.loadFont(FONT16);
@@ -2711,8 +2679,8 @@ void ModeButtonPress() {
           CheckBandForbiddenFM();
           CheckBandForbiddenAM();
           if (!usesquelch) radio.setUnMute();
-          MWLowEdgeSet = mwstepsize == false ? FREQ_MW_LOW_EDGE_MIN_9K : FREQ_MW_LOW_EDGE_MIN_10K;
-          MWHighEdgeSet = mwstepsize == false ? FREQ_MW_HIGH_EDGE_MAX_9K : FREQ_MW_HIGH_EDGE_MAX_10K;
+          MWLowEdgeSet = lwmwstepsize == false ? FREQ_MW_LOW_EDGE_MIN_9K : FREQ_MW_LOW_EDGE_MIN_10K;
+          MWHighEdgeSet = lwmwstepsize == false ? FREQ_MW_HIGH_EDGE_MAX_9K : FREQ_MW_HIGH_EDGE_MAX_10K;
           doBandSelectionFM();
           doBandSelectionAM();
           screensavertimer = millis();
@@ -2723,9 +2691,6 @@ void ModeButtonPress() {
             if (menuopen) {
               if (menupage == CONNECTIVITY && menuoption == ITEM2 && wifi) {
                 tryWiFi();
-              }
-              if (menupage == DISPLAYSETTINGS && menuoption == ITEM5) {
-                doTheme();
               }
               menuopen = false;
             }
@@ -2822,13 +2787,13 @@ void RoundStep() {//todo air
     radio.SetFreq(frequency_OIRT);
   } else {
     if (band == BAND_LW) {
-      unsigned int freq = frequency_AM / (mwstepsize == false ? FREQ_MW_STEP_9K : FREQ_MW_STEP_10K);
-      frequency_AM = freq * (mwstepsize == false ? FREQ_MW_STEP_9K : FREQ_MW_STEP_10K);
+      unsigned int freq = frequency_AM / (lwmwstepsize == false ? FREQ_MW_STEP_9K : FREQ_MW_STEP_10K);
+      frequency_AM = freq * (lwmwstepsize == false ? FREQ_MW_STEP_9K : FREQ_MW_STEP_10K);
       frequency_LW = frequency_AM;
       radio.SetFreqAM(frequency_AM);
     } else if (band == BAND_MW) {
-      unsigned int freq = frequency_AM / (mwstepsize == false ? FREQ_MW_STEP_9K : FREQ_MW_STEP_10K);
-      frequency_AM = freq * (mwstepsize == false ? FREQ_MW_STEP_9K : FREQ_MW_STEP_10K);
+      unsigned int freq = frequency_AM / (lwmwstepsize == false ? FREQ_MW_STEP_9K : FREQ_MW_STEP_10K);
+      frequency_AM = freq * (lwmwstepsize == false ? FREQ_MW_STEP_9K : FREQ_MW_STEP_10K);
       frequency_MW = frequency_AM;
       radio.SetFreqAM(frequency_AM);
     } else if (band == BAND_SW) {
@@ -2856,6 +2821,8 @@ void ButtonPress() {
       BuildDisplay();
       freq_in = 0;
       SelectBand();
+      while (digitalRead(ROTARY_BUTTON) == LOW) delay(50);
+      return;                      // Closing the screen is the whole action; do not also change the step size or arm a memory store
     }
     if (!BWtune && !freqkeypadtune && !freqBandPicker && !menu) {
       if (tunemode == TUNE_MEM) {
@@ -2879,7 +2846,7 @@ void ButtonPress() {
           }
         }
       } else {
-        if (!screenmute) tft.drawBitmap(249, 4, Speaker, 28, 24, GreyoutColor);
+        if (!screenmute) drawIcon(249, 4, Speaker, 28, 24, GreyoutColor);
         unsigned long counterold = millis();
         unsigned long counter = millis();
         while (digitalRead(ROTARY_BUTTON) == LOW && counter - counterold <= 1000) counter = millis();
@@ -2950,6 +2917,11 @@ void ButtonPress() {
 void KeyUp() {
   morseStop();
   rotary = 0;
+  if (afscreen && !scandxmode && !menu && !BWtune) {
+    AFCursorMove(true);
+    cuePosition(afcursor, AFCursorCount());
+    return;
+  }
   if (scandxmode) {
     ShowFreq(5);
     ShowFreq(0);
@@ -3006,7 +2978,7 @@ void KeyUp() {
             break;
         }
         if (XDRGTKUSB || XDRGTKTCP) {
-          if (band == BAND_FM) DataPrint("M0\nT" + String(frequency * 10) + "\n"); else if (band == BAND_OIRT) DataPrint("M0\nT" + String(frequency_OIRT * 10) + "\n"); else DataPrint("M1\nT" + String(frequency_AM) + "\n");
+          AnnounceFreq();
         }
         if (!memorystore) {
           if (!memtune) radio.clearRDS(fullsearchrds);
@@ -3024,6 +2996,11 @@ void KeyUp() {
 void KeyDown() {
   morseStop();
   rotary = 0;
+  if (afscreen && !scandxmode && !menu && !BWtune) {
+    AFCursorMove(false);
+    cuePosition(afcursor, AFCursorCount());
+    return;
+  }
   if (scandxmode) {
     ShowFreq(5);
     ShowFreq(0);
@@ -3079,7 +3056,7 @@ void KeyDown() {
             break;
         }
         if (XDRGTKUSB || XDRGTKTCP) {
-          if (band == BAND_FM) DataPrint("M0\nT" + String(frequency * 10) + "\n"); else if (band == BAND_OIRT) DataPrint("M0\nT" + String(frequency_OIRT * 10) + "\n"); else DataPrint("M1\nT" + String(frequency_AM) + "\n");
+          AnnounceFreq();
         }
         if (!memorystore) {
           if (!memtune) radio.clearRDS(fullsearchrds);
@@ -3154,7 +3131,7 @@ void ShowMemoryPos() {
 
 void DoMemoryPosTune() {
 #ifdef DYNAMIC_SPI_SPEED
-  if (spispeed == 7) tft.setSPISpeed(50);
+  if (spispeed == SPI_SPEED_AUTO) tft.setSPISpeed(50);
 #endif
   radio.clearRDS(fullsearchrds);
 
@@ -3207,17 +3184,17 @@ void DoMemoryPosTune() {
     StereoToggle = presets[memorypos].ms;
     if (!StereoToggle) {
       Stereostatusold = false;
-      tft.drawBitmap(32, 5, Stereo, 32, 22, BackgroundColor);
-      tft.drawBitmap(38, 5, Mono, 22, 22, SecondaryColor);
+      drawIcon(32, 5, Stereo, 32, 22, BackgroundColor);
+      drawIcon(38, 5, Mono, 22, 22, SecondaryColor);
     } else {
       Stereostatusold = false;
-      tft.drawBitmap(38, 5, Mono, 22, 22, BackgroundColor);
-      tft.drawBitmap(32, 5, Stereo, 32, 22, GreyoutColor);
+      drawIcon(38, 5, Mono, 22, 22, BackgroundColor);
+      drawIcon(32, 5, Stereo, 32, 22, GreyoutColor);
     }
   }
 
   if (RDSSPYUSB) Serial.print("G:\r\nRESET-------\r\n\r\n");
-  if (RDSSPYTCP) RemoteClient.print("G:\r\nRESET-------\r\n\r\n");
+  if (RDSSPYTCP) TcpPrint("G:\r\nRESET-------\r\n\r\n");
   if (XDRGTKUSB || XDRGTKTCP) DataPrint("T" + String((frequency + ConverterSet * 100) * 10) + "\n");
 
   String stationText = "";
@@ -3271,13 +3248,7 @@ void ShowFreq(int mode) {
     if (!screenmute) {
       FrequencySprite.fillSprite(BackgroundColor);
 
-      switch (freqfont) {
-        case 1: FrequencySprite.loadFont(FREQFONT1); break;
-        case 2: FrequencySprite.loadFont(FREQFONT2); break;
-        case 3: FrequencySprite.loadFont(FREQFONT3); break;
-        case 4: FrequencySprite.loadFont(FREQFONT4); break;
-        default: FrequencySprite.loadFont(FREQFONT0); break;
-      }
+      LoadFrequencyFont();
 
       FrequencySprite.setTextDatum(TR_DATUM);
       FrequencySprite.setTextColor(FreqColor, FreqColorSmooth, false);
@@ -3312,16 +3283,10 @@ void ShowFreq(int mode) {
         tftReplace(ARIGHT, String(freqold / 100) + "." + (freqold % 100 < 10 ? "0" : "") + String(freqold % 100), String(freq / 100) + "." + (freq % 100 < 10 ? "0" : "") + String(freq % 100), 273, 35, PrimaryColor, PrimaryColorSmooth, BackgroundColor, 16);
         freqold = freq;
       } else if (afscreen) {
-        tftReplace(ARIGHT, String(freqold / 100) + "." + (freqold % 100 < 10 ? "0" : "") + String(freqold % 100) + " MHz", String(freq / 100) + "." + (freq % 100 < 10 ? "0" : "") + String(freq % 100), 290, 201, BWAutoColor, BWAutoColorSmooth, BackgroundColor, 16);
+        tftReplace(ARIGHT, String(freqold / 100) + "." + (freqold % 100 < 10 ? "0" : "") + String(freqold % 100), String(freq / 100) + "." + (freq % 100 < 10 ? "0" : "") + String(freq % 100), 290, 201, BWAutoColor, BWAutoColorSmooth, BackgroundColor, 16);
         freqold = freq;
       } else {
-        switch (freqfont) {
-          case 1: FrequencySprite.loadFont(FREQFONT1); break;
-          case 2: FrequencySprite.loadFont(FREQFONT2); break;
-          case 3: FrequencySprite.loadFont(FREQFONT3); break;
-          case 4: FrequencySprite.loadFont(FREQFONT4); break;
-          default: FrequencySprite.loadFont(FREQFONT0); break;
-        }
+        LoadFrequencyFont();
 
         FrequencySprite.fillSprite(BackgroundColor);
 
@@ -3355,7 +3320,7 @@ void ShowFreq(int mode) {
     }
   }
 
-  if (spispeed == 7) setAutoSpeedSPI();
+  if (spispeed == SPI_SPEED_AUTO) setAutoSpeedSPI();
   rdsreset = true;
   licold = 254;
   ECCold = 253;
@@ -3418,7 +3383,7 @@ void ShowSignalLevel() {
   US = SAvg5 / 10;
 
   if (!screenmute) {
-    if (millis() >= SNRupdatetimer + TIMER_SNR_TIMER) {
+    if (millis() - SNRupdatetimer >= TIMER_SNR_TIMER) {
       SNRupdatetimer = millis();
       if (!advancedRDS) {
         if (CN > (CNold + 1) || CN < (CNold - 1)) {
@@ -3545,16 +3510,16 @@ void ShowSignalLevel() {
   }
 }
 
-void ShowRDSLogo(bool RDSstatus) {
+void ShowRDSLogo(bool status) {
   if (!screenmute) {
-    if (RDSstatus != RDSstatusold) {
-      if (RDSstatus) {
-        tft.drawBitmap(68, 5, RDSLogo, 35, 22, White);
+    if (status != RDSstatusold) {
+      if (status) {
+        drawIcon(68, 5, RDSLogo, 35, 22, White);
       } else {
-        tft.drawBitmap(68, 5, RDSLogo, 35, 22, GreyoutColor);
+        drawIcon(68, 5, RDSLogo, 35, 22, GreyoutColor);
       }
     }
-    RDSstatusold = RDSstatus;
+    RDSstatusold = status;
   }
 }
 
@@ -3563,10 +3528,10 @@ void ShowStereoStatus() {
     if (band < BAND_GAP) Stereostatus = radio.getStereoStatus(); else Stereostatus = false;
     if (Stereostatus != Stereostatusold) {
       if (Stereostatus && !screenmute) {
-        tft.drawBitmap(32, 5, Stereo, 32, 22, StereoColor);
+        drawIcon(32, 5, Stereo, 32, 22, StereoColor);
       } else {
         if (!screenmute) {
-          tft.drawBitmap(32, 5, Stereo, 32, 22, GreyoutColor);
+          drawIcon(32, 5, Stereo, 32, 22, GreyoutColor);
         }
       }
       Stereostatusold = Stereostatus;
@@ -3576,7 +3541,7 @@ void ShowStereoStatus() {
 
 void ShowOffset() {
   if (OStatus != OStatusold) {
-    if (millis() >= offsetupdatetimer + TIMER_OFFSET_TIMER) {
+    if (millis() - offsetupdatetimer >= TIMER_OFFSET_TIMER) {
       offsetupdatetimer = millis();
     } else {
       return;
@@ -3662,7 +3627,7 @@ void ShowOffset() {
 }
 
 void ShowBW() {
-  if (!BWtune && !freqkeypadtune && !freqBandPicker && millis() >= bwupdatetimer + TIMER_BW_TIMER) {
+  if (!BWtune && !freqkeypadtune && !freqBandPicker && millis() - bwupdatetimer >= TIMER_BW_TIMER) {
     bwupdatetimer = millis();
   } else {
     if (!BWtune && !freqkeypadtune && !freqBandPicker) return;
@@ -3687,7 +3652,6 @@ void ShowModLevel() {
 
     if (seek || SQ) {
       MStatus = 0;
-      MStatusold = 1;
     }
 
     segments = constrain(map(MStatus, 0, 120, 0, 86), 0, 86);
@@ -3776,31 +3740,250 @@ void ShowModLevel() {
   }
 }
 
-void showAutoSquelch(bool mode) {
-  if (mode) {
-    tft.drawBitmap(223, 145, AutoSQ, 18, 18, PrimaryColor);
+// Tune to the AF or EON frequency under the cursor on the AF/EON screen (discussion #425). An
+// AF belongs to the same station, so PI, PS and RT are kept, but the AF and EON tables are
+// relative to the tuned frequency and start over as soon as the new frequency delivers RDS; if
+// the PI turns out to be different showPI() clears the rest anyway. A mapped EON frequency is
+// another station, so start clean there.
+void AFCursorTune() {
+  uint16_t freq;
+  if (band != BAND_FM || !AFCursorTarget(freq)) return;
+  if (freq == 0) {                                                                              // The PI cell: show the full mapping of that network (discussion #779)
+    EONMapOpen();
+    cueConfirm();
+    return;
+  }
+  if (freq == frequency) {
+    cueConfirm();
+    return;
+  }
+  bool isAF = afpagenr == 1;
+  if (afhome == 0) afhome = frequency;
+  if (!isAF) afhomeclear = true;
+  frequency = freq;
+  if (isAF) radio.rebuildAFEON(); else radio.clearRDS(fullsearchrds);
+  radio.SetFreq(frequency);
+  ShowFreq(0);
+  store = true;
+  if (XDRGTKUSB || XDRGTKTCP) DataPrint("T" + String((frequency + ConverterSet * 100) * 10) + "\n");
+  cueConfirm();
+  if (!isAF) {
+    afpagenr = 1;
+    BuildAFScreen();
   } else {
-    tft.drawBitmap(223, 145, AutoSQ, 18, 18, BackgroundColor);
+    ShowAFHome();
   }
 }
 
+// The start frequency sits just left of the tuned frequency while we are away from it,
+// as "94.70 > 95.00". Bottom left is taken by the PI code.
+void ShowAFHome() {
+  static String afhomeold;
+  if (screenmute || !afscreen) return;
+  String text = afhome ? String(afhome / 100) + "." + (afhome % 100 < 10 ? "0" : "") + String(afhome % 100) + " >" : "";
+  tftReplace(ARIGHT, afhomeold, text, 246, 201, ActiveColor, ActiveColorSmooth, BackgroundColor, 16);
+  afhomeold = text;
+}
+
+void AFCursorHome() {
+  if (afhome == 0 || band != BAND_FM) return;
+  bool clear = afhomeclear;
+  frequency = afhome;
+  afhome = 0;
+  afhomeclear = false;
+  if (clear) radio.clearRDS(fullsearchrds);
+  else if (radio.afeonrebuild) radio.afeonrebuild = false;                                      // Nothing came in on the AF, so the tables still belong to the home frequency
+  else radio.rebuildAFEON();                                                                    // The tables were rebuilt for the AF, so they must follow us back
+  radio.SetFreq(frequency);
+  ShowFreq(0);
+  store = true;
+  if (XDRGTKUSB || XDRGTKTCP) DataPrint("T" + String((frequency + ConverterSet * 100) * 10) + "\n");
+  cueBack();
+  if (clear) {
+    afpagenr = 1;
+    BuildAFScreen();
+  } else {
+    ShowAFHome();
+  }
+}
+
+// Key lock (discussion #353). MODE and BAND held together for 1.5 s toggle it; while locked the
+// encoder, the buttons, the touch screen and the keypad only make the LOCK label flash, and
+// the squelch potmeter is no longer read. Remote control keeps working. Not stored: a restart
+// unlocks.
+void ShowKeyLock(bool flash) {
+  if (screenmute || advancedRDS || afscreen || rdsstatscreen || menu || BWtune || freqkeypadtune || freqBandPicker) return;
+  int color = flash ? ActiveColor : SecondaryColor;
+  tft.fillRect(2, 36, 40, 62, BackgroundColor);                                                 // Where MAN / AUTO / MEM sit
+  tft.fillRoundRect(2, 58, 40, 18, 2, color);
+  tftPrint(ACENTER, "LOCK", 22, 60, BackgroundColor, color, 16);
+}
+
+void KeyLockFlash() {
+  ShowKeyLock(true);
+  delay(200);
+  ShowKeyLock(false);
+}
+
+void KeyLockToggle() {
+  unsigned long start = millis();                                                               // Both must stay down for 1.5 s
+  while (digitalRead(MODEBUTTON) == LOW && digitalRead(BANDBUTTON) == LOW && millis() - start < 1500) delay(10);
+  if (millis() - start < 1500) {
+    while (digitalRead(MODEBUTTON) == LOW || digitalRead(BANDBUTTON) == LOW) delay(50);
+    return;
+  }
+  keylock = !keylock;
+  if (keylock) cueConfirm(); else cueBack();
+  memorystore = false;
+  ShowTuneMode();
+  while (digitalRead(MODEBUTTON) == LOW || digitalRead(BANDBUTTON) == LOW) delay(50);
+  delay(100);
+}
+
+void KeyLockInput() {
+  bool button = digitalRead(MODEBUTTON) == LOW || digitalRead(BANDBUTTON) == LOW || digitalRead(BWBUTTON) == LOW || digitalRead(ROTARY_BUTTON) == LOW;
+  if (!button && rotary == 0) return;
+  rotary = 0;
+  tottimer = millis();
+  if (batteryWarningActive) {
+    batteryWarningActive = false;
+    BuildDisplay();
+  } else if (screensavertriggered) {
+    WakeToSleep(REVERSE);
+  } else {
+    unsigned long start = millis();
+    while ((digitalRead(MODEBUTTON) == LOW || digitalRead(BANDBUTTON) == LOW) && millis() - start < 1000) {
+      if (digitalRead(MODEBUTTON) == LOW && digitalRead(BANDBUTTON) == LOW) {
+        KeyLockToggle();
+        return;
+      }
+      delay(10);
+    }
+    KeyLockFlash();
+  }
+  while (digitalRead(MODEBUTTON) == LOW || digitalRead(BANDBUTTON) == LOW || digitalRead(BWBUTTON) == LOW || digitalRead(ROTARY_BUTTON) == LOW) delay(50);
+  rotary = 0;                                                                                   // Pulses that came in meanwhile
+}
+
+void showAutoSquelch(bool mode) {
+  if (mode) {
+    drawIcon(223, 145, AutoSQ, 18, 18, PrimaryColor);
+  } else {
+    drawIcon(223, 145, AutoSQ, 18, 18, BackgroundColor);
+  }
+}
+
+// EON traffic announcement switching (discussion #411). When another network of the tuned
+// station starts a traffic announcement (group 14B, or 14A variant 13 with TA set, or PTY 31
+// Alarm) and the tuned station has told us where that network can be heard, tune there for
+// the duration of the announcement and come back afterwards.
+void EONTATune(int freq) {
+  radio.clearRDS(fullsearchrds);
+  frequency = freq;
+  radio.SetFreq(frequency);
+  ShowFreq(0);
+  if (XDRGTKUSB || XDRGTKTCP) DataPrint("T" + String((frequency + ConverterSet * 100) * 10) + "\n");
+}
+
+void EONTAReturn() {
+  eontaactive = false;
+  eontacooldown = millis();                                                                     // No ping-pong on a flapping TA flag
+  EONTATune(eontahome);
+}
+
+void doEONTA() {
+  if (band != BAND_FM) {
+    radio.rds.eonTA = false;
+    eontaactive = false;
+    return;
+  }
+
+  if (!eontaactive) {
+    if (!radio.rds.eonTA) return;
+    int target = radio.rds.eonTAfreq;
+    uint16_t pi = radio.rds.eonTApi;
+    radio.rds.eonTA = false;
+    if (!eontaswitch || seek || scandxmode || memorystore || afscreen || rdsstatscreen) return;
+    if ((tunemode == TUNE_MEM && pisquelch) || !radio.rds.piLocked || target == frequency) return;
+    if (millis() - eontacooldown < 30000) return;
+    eontahome = frequency;
+    eontatarget = target;
+    eontapi = pi;
+    eontaactive = true;
+    eontastart = millis();
+    eontardstimer = millis();
+    EONTATune(target);
+    return;
+  }
+
+  if (frequency != eontatarget) {                                                               // Tuned away by the user, a scan or a remote: stay there
+    eontaactive = false;
+    eontacooldown = millis();
+    return;
+  }
+
+  unsigned long away = millis() - eontastart;
+  if (radio.rds.hasRDS) eontardstimer = millis();
+  bool announcement = radio.rds.hasTA || radio.rds.stationTypeCode == 31;
+  bool back = false;
+  if (radio.rds.piLocked && radio.rds.correctPI != eontapi) back = true;                         // Another station on that frequency
+  else if (!radio.rds.piLocked && away > 3000) back = true;                                     // Nothing confirmed there
+  else if (radio.rds.piLocked && away > 3000 && !announcement) back = true;                     // Announcement is over
+  else if (millis() - eontardstimer > 5000) back = true;                                        // RDS lost
+  else if (away > 180000) back = true;                                                          // Watchdog
+  if (back) EONTAReturn();
+}
+
 void doSquelch() {
-  if (!XDRGTKUSB && !XDRGTKTCP && usesquelch && !autosquelch) Squelch = map(analogRead(PIN_POT), 0, 4095, -100, 920);
+  // PI squelch (discussion #421): on a memory channel with a stored PI the audio only opens
+  // when that PI is confirmed. Another PI mutes at once, RDS loss mutes after a short hold.
+  static unsigned long pilosttimer;
+  static bool pishown;
+  bool piactive = pisquelch && tunemode == TUNE_MEM && band < BAND_GAP && presets[memorypos].RDSPI[0] != '\0';
+  bool piblock = false;
+  if (piactive) {
+    uint16_t storedPI = (uint16_t)strtol(presets[memorypos].RDSPI, NULL, 16);
+    if (radio.rds.hasRDS) pilosttimer = millis();
+    if (!radio.rds.piLocked || radio.rds.correctPI != storedPI || millis() - pilosttimer > 3000) piblock = true;
+  }
+  pisquelchblock = piblock;
+
+  // The squelch box shows "PI" while the PI squelch is the reason for the mute. Squelchold is
+  // set to -2 whenever the main screen is rebuilt, so that is the cue to draw it again.
+  bool mainscreen = !screenmute && !advancedRDS && !afscreen && !rdsstatscreen && !BWtune && !freqkeypadtune && !freqBandPicker && !menu;
+  if (piblock && mainscreen && (!pishown || Squelchold == -2)) {
+    if (language == LANGUAGE_CHS) SquelchSprite.loadFont(FONT16_CHS); else SquelchSprite.loadFont(FONT16);
+    SquelchSprite.setTextColor(PrimaryColor, PrimaryColorSmooth, false);
+    SquelchSprite.fillSprite(BackgroundColor);
+    SquelchSprite.drawString("PI", 0, 0);
+    SquelchSprite.pushSprite(223, 147);
+    SquelchSprite.unloadFont();
+    pishown = true;
+    Squelchold = -3;
+  } else if (!piblock && pishown) {
+    pishown = false;
+    Squelchold = -2;                                                                            // Bring the normal squelch indication back
+    if (autosquelch && mainscreen) {
+      tft.fillRect(223, 147, 27, 19, BackgroundColor);
+      showAutoSquelch(true);
+    }
+  }
+
+  if (!XDRGTKUSB && !XDRGTKTCP && usesquelch && !autosquelch && (fixedsquelch || !keylock)) Squelch = fixedsquelch ? SquelchLevelValue() : map(analogRead(PIN_POT), 0, 4095, -100, 920);
   if (Squelch < - 800) Squelch = -100;
   if (Squelch > 900) Squelch = 920;
 
   if (unit == 0) SquelchShow = Squelch / 10;
   if (unit == 1) SquelchShow = ((Squelch * 100) + 10875) / 1000;
   if (unit == 2) SquelchShow = round((float(Squelch) / 10.0 - 10.0 * log10(75) - 90.0) * 10.0) / 10;
-  if (Squelch > 920) Squelch = 920;
 
   if (autosquelch) {
     if (band < BAND_GAP) {
-      if ((USN < fmscansens * 30) && (WAM < 230) && (OStatus < 100 && OStatus > -100) && (!scandxmode || (scandxmode && !scanmute))) {
+      if ((USN < fmscansens * 30) && (WAM < 230) && (OStatus < 100 && OStatus > -100) && (!scandxmode || !scanmute) && !piblock) {
         if (SQ || BWreset) {
           if (!seek) radio.setUnMute();
           if (!screenmute && !seek) {
-            tft.drawBitmap(249, 4, Speaker, 28, 24, GreyoutColor);
+            drawIcon(249, 4, Speaker, 28, 24, GreyoutColor);
           }
           autosquelchtimer = millis();
           SQ = false;
@@ -3809,23 +3992,23 @@ void doSquelch() {
         if ((!SQ || BWreset) && (millis() >= autosquelchtimer + 1000)) {
           radio.setMute();
           if (!screenmute && !seek) {
-            tft.drawBitmap(249, 4, Speaker, 28, 24, PrimaryColor);
+            drawIcon(249, 4, Speaker, 28, 24, PrimaryColor);
           }
           autosquelchtimer = millis();
           SQ = true;
         }
       }
     } else {
-      if ((USN < amscansens * 30) && (OStatus < 20 && OStatus > -20) && (!scandxmode || (scandxmode && !scanmute))) {
+      if ((USN < amscansens * 30) && (OStatus < 20 && OStatus > -20) && (!scandxmode || !scanmute)) {
         if (!seek) radio.setUnMute();
         if (!screenmute && !seek) {
-          tft.drawBitmap(249, 4, Speaker, 28, 24, GreyoutColor);
+          drawIcon(249, 4, Speaker, 28, 24, GreyoutColor);
         }
         SQ = false;
       } else {
         radio.setMute();
         if (!screenmute && !seek) {
-          tft.drawBitmap(249, 4, Speaker, 28, 24, PrimaryColor);
+          drawIcon(249, 4, Speaker, 28, 24, PrimaryColor);
         }
         SQ = true;
       }
@@ -3833,8 +4016,8 @@ void doSquelch() {
   } else {
     if (language == LANGUAGE_CHS) SquelchSprite.loadFont(FONT16_CHS); else SquelchSprite.loadFont(FONT16);
 
-    if (!XDRGTKUSB && !XDRGTKTCP && usesquelch && (!scandxmode || (scandxmode && !scanmute))) {
-      if (!screenmute && usesquelch && !advancedRDS && !afscreen && !rdsstatscreen) {
+    if (!XDRGTKUSB && !XDRGTKTCP && usesquelch && (!scandxmode || !scanmute)) {
+      if (!screenmute && !advancedRDS && !afscreen && !rdsstatscreen && !piblock) {
         if (!BWtune && !freqkeypadtune && !freqBandPicker && !menu && (Squelch > Squelchold + 2 || Squelch < Squelchold - 2)) {
           SquelchSprite.setTextColor(PrimaryColor, PrimaryColorSmooth, false);
           SquelchSprite.fillSprite(BackgroundColor);
@@ -3851,38 +4034,38 @@ void doSquelch() {
       }
     }
 
-    if ((XDRGTKUSB || XDRGTKTCP) && (!scandxmode || (scandxmode && !scanmute))) {
+    if ((XDRGTKUSB || XDRGTKTCP) && (!scandxmode || !scanmute)) {
       if (!XDRMute) {
         if (Squelch != -1) {
-          if (Squelch < SStatus || Squelch == -100 || Squelch == 0) {
+          if ((Squelch < SStatus || Squelch == -100 || Squelch == 0) && !piblock) {
             if (!seek) radio.setUnMute();
             if (!screenmute && !seek) {
-              tft.drawBitmap(249, 4, Speaker, 28, 24, GreyoutColor);
+              drawIcon(249, 4, Speaker, 28, 24, GreyoutColor);
             }
             SQ = false;
           } else {
             radio.setMute();
             if (!screenmute && !seek) {
-              tft.drawBitmap(249, 4, Speaker, 28, 24, PrimaryColor);
+              drawIcon(249, 4, Speaker, 28, 24, PrimaryColor);
             }
             SQ = true;
           }
         } else {
-          if (Stereostatus) {
+          if (Stereostatus && !piblock) {
             radio.setUnMute();
             if (!screenmute && !seek) {
-              tft.drawBitmap(249, 4, Speaker, 28, 24, GreyoutColor);
+              drawIcon(249, 4, Speaker, 28, 24, GreyoutColor);
             }
             SQ = false;
           } else {
             radio.setMute();
             if (!screenmute && !seek) {
-              tft.drawBitmap(249, 4, Speaker, 28, 24, PrimaryColor);
+              drawIcon(249, 4, Speaker, 28, 24, PrimaryColor);
             }
             SQ = true;
           }
         }
-        if (!screenmute && usesquelch && !advancedRDS && !afscreen && !rdsstatscreen) {
+        if (!screenmute && usesquelch && !advancedRDS && !afscreen && !rdsstatscreen && !piblock) {
           if (Squelch != Squelchold) {
             SquelchSprite.setTextColor(PrimaryColor, PrimaryColorSmooth, false);
             SquelchSprite.fillSprite(BackgroundColor);
@@ -3894,42 +4077,49 @@ void doSquelch() {
             } else {
               SquelchSprite.drawString(String(SquelchShow), 0, 0);
             }
-            if (Squelch != Squelchold) {
-              SquelchSprite.pushSprite(223, 147);
-            }
+            SquelchSprite.pushSprite(223, 147);
             Squelchold = Squelch;
           }
         }
       }
-    } else if (usesquelch && (!scandxmode || (scandxmode && !scanmute))) {
+    } else if (usesquelch && (!scandxmode || !scanmute)) {
       if (Squelch != 920) {
-        if (Squelch < SStatus || Squelch == -100 || Squelch == 0) {
+        if ((Squelch < SStatus || Squelch == -100 || Squelch == 0) && !piblock) {
           if (!seek) radio.setUnMute();
           if (!screenmute && !seek) {
-            tft.drawBitmap(249, 4, Speaker, 28, 24, GreyoutColor);
+            drawIcon(249, 4, Speaker, 28, 24, GreyoutColor);
           }
           SQ = false;
         } else {
           radio.setMute();
           if (!screenmute && !seek) {
-            tft.drawBitmap(249, 4, Speaker, 28, 24, PrimaryColor);
+            drawIcon(249, 4, Speaker, 28, 24, PrimaryColor);
           }
           SQ = true;
         }
       } else {
-        if (Stereostatus) {
+        if (Stereostatus && !piblock) {
           if (!seek) radio.setUnMute();
           if (!screenmute && !seek) {
-            tft.drawBitmap(249, 4, Speaker, 28, 24, GreyoutColor);
+            drawIcon(249, 4, Speaker, 28, 24, GreyoutColor);
           }
           SQ = false;
         } else {
           radio.setMute();
           if (!screenmute && !seek) {
-            tft.drawBitmap(249, 4, Speaker, 28, 24, PrimaryColor);
+            drawIcon(249, 4, Speaker, 28, 24, PrimaryColor);
           }
           SQ = true;
         }
+      }
+    } else if (!scandxmode || !scanmute) {
+      // No signal squelch in use, so the PI squelch drives the mute on its own
+      static bool piblockold;
+      if (piblock != piblockold) {
+        if (piblock) radio.setMute(); else if (!seek) radio.setUnMute();
+        if (!screenmute && !seek) drawIcon(249, 4, Speaker, 28, 24, piblock ? PrimaryColor : GreyoutColor);
+        SQ = piblock;
+        piblockold = piblock;
       }
     }
   }
@@ -4056,7 +4246,7 @@ void doBW() {
       case 16: radio.setFMBandw(311); break;
     }
     BWsetFM = BWset;
-    if (!BWtune) EEPROM.writeByte(EE_BYTE_BWSET_FM, BWsetFM);
+    if (!BWtune && !XDRGTKUSB && !XDRGTKTCP) EEPROM.writeByte(EE_BYTE_BWSET_FM, BWsetFM);   // Remote clients do not overwrite the stored setting
 
     if ((XDRGTKUSB || XDRGTKTCP) && !XDRScan) {
       switch (BWset) {
@@ -4089,7 +4279,7 @@ void doBW() {
       case 4: radio.setAMBandw(8); break;
     }
     BWsetAM = BWset;
-    if (!BWtune) EEPROM.writeByte(EE_BYTE_BWSET_AM, BWsetAM);
+    if (!BWtune && !XDRGTKUSB && !XDRGTKTCP) EEPROM.writeByte(EE_BYTE_BWSET_AM, BWsetAM);
   }
   updateBW();
   BWreset = true;
@@ -4137,7 +4327,7 @@ static void BWSelectorApplyiMSEQ() {
 void BWSelectorToggle(bool ims) {
   if (ims) iMSset = !iMSset; else EQset = !EQset;
   BWSelectorApplyiMSEQ();
-  cueOnOff(ims ? iMSset : EQset);
+  cueOnOff(ims ? !iMSset : !EQset);  // Both settings store 0 for enabled.
 }
 
 void BWSelectorClose(bool save) {
@@ -4199,6 +4389,12 @@ void doBWtuneUp() {
   cuePosition(BWsettemp == 20 ? (band < BAND_GAP ? 19 : 4) : BWsettemp - 1, band < BAND_GAP ? 20 : 5);
 }
 
+// Follow the same model-dependent direction as the regular menu and band picker.
+void BWSelectorMove(bool dir) {
+  bool forward = (hardwaremodel == BASE_ILI9341) ? dir : !dir;
+  if (forward) doBWtuneUp(); else doBWtuneDown();
+}
+
 void doTuneMode() {
   switch (tunemode) {
     case TUNE_MAN:
@@ -4230,6 +4426,10 @@ void doTuneMode() {
 }
 
 void ShowTuneMode() {
+  if (keylock) {
+    ShowKeyLock(false);
+    return;
+  }
   if (!screenmute) {
     switch (tunemode) {
       case TUNE_MAN:
@@ -4303,24 +4503,24 @@ void ShowTuneMode() {
 void ShowRSSI() {
   if (wifi) rssi = WiFi.RSSI(); else rssi = 0;
   if (rssiold != rssi) {
-    if (rssiold == 0) tft.drawBitmap(282, 3, WiFiX, 30, 25, BackgroundColor);
+    if (rssiold == 0) drawIcon(282, 3, WiFiX, 30, 25, BackgroundColor);
     rssiold = rssi;
     if (!wifi && batterydetect) {
-      tft.drawBitmap(282, 3, WiFi4, 30, 25, BackgroundColor);
+      drawIcon(282, 3, WiFi4, 30, 25, BackgroundColor);
     } else if (rssi == 0) {
-      tft.drawBitmap(282, 3, WiFi4, 30, 25, GreyoutColor);
-      tft.drawBitmap(282, 3, WiFiX, 30, 25, BarSignificantColor);
+      drawIcon(282, 3, WiFi4, 30, 25, GreyoutColor);
+      drawIcon(282, 3, WiFiX, 30, 25, BarSignificantColor);
     } else if (rssi > -50 && rssi < 0) {
-      tft.drawBitmap(282, 3, WiFi4, 30, 25, WifiColorHigh);
+      drawIcon(282, 3, WiFi4, 30, 25, WifiColorHigh);
     } else if (rssi > -60) {
-      tft.drawBitmap(282, 3, WiFi4, 30, 25, GreyoutColor);
-      tft.drawBitmap(282, 3, WiFi3, 30, 25, WifiColorHigh);
+      drawIcon(282, 3, WiFi4, 30, 25, GreyoutColor);
+      drawIcon(282, 3, WiFi3, 30, 25, WifiColorHigh);
     } else if (rssi > -70) {
-      tft.drawBitmap(282, 3, WiFi4, 30, 25, GreyoutColor);
-      tft.drawBitmap(282, 3, WiFi2, 30, 25, WifiColorLow);
+      drawIcon(282, 3, WiFi4, 30, 25, GreyoutColor);
+      drawIcon(282, 3, WiFi2, 30, 25, WifiColorLow);
     } else {
-      tft.drawBitmap(282, 3, WiFi4, 30, 25, GreyoutColor);
-      tft.drawBitmap(282, 3, WiFi1, 30, 25, WifiColorLow);
+      drawIcon(282, 3, WiFi4, 30, 25, GreyoutColor);
+      drawIcon(282, 3, WiFi1, 30, 25, WifiColorLow);
     }
   }
 }
@@ -4347,9 +4547,12 @@ void ShowBattery() {
     return;
   }
 
-  float v = analogReadMilliVolts(BATTERY_PIN) * 0.002; // assume a half divider
-  battery = map(constrain(v, BAT_LEVEL_EMPTY, BAT_LEVEL_FULL), BAT_LEVEL_EMPTY, BAT_LEVEL_FULL, 0, BAT_LEVEL_STAGE);
-  byte batteryprobe = map(constrain(v, BAT_LEVEL_EMPTY, BAT_LEVEL_FULL), BAT_LEVEL_EMPTY, BAT_LEVEL_FULL, 0, 20);
+  long mv = analogReadMilliVolts(BATTERY_PIN) * 2;      // assume a half divider; map() works on integers, so stay in millivolts
+  float v = mv / 1000.0;
+  const long mvEmpty = BAT_LEVEL_EMPTY * 1000;
+  const long mvFull = BAT_LEVEL_FULL * 1000;
+  battery = map(constrain(mv, mvEmpty, mvFull), mvEmpty, mvFull, 0, BAT_LEVEL_STAGE);
+  byte batteryprobe = map(constrain(mv, mvEmpty, mvFull), mvEmpty, mvFull, 0, 20);
 
   if (batteryold != batteryprobe) {
     if (batterydetect) {
@@ -4367,21 +4570,19 @@ void ShowBattery() {
       }
     }
     batteryold = batteryprobe;
+  }
 
-    if (batterydetect) {
-      float vPer = constrain((v - BATTERY_LOW_VALUE) / (BATTERY_FULL_VALUE - BATTERY_LOW_VALUE), 0.0, 1.0) * 100;
+  if (batterydetect) {                                   // The text is refreshed independently of the bar segments
+    float vPer = constrain((v - BATTERY_LOW_VALUE) / (BATTERY_FULL_VALUE - BATTERY_LOW_VALUE), 0.0, 1.0) * 100;
 
-      if (fabs(v - batteryVold) > 0.05 && batteryoptions == BATTERY_VALUE) {
-        tftPrint(ALEFT, String(v, 2) + "V", 279, 9, BatteryValueColor, BatteryValueColorSmooth, 16);
-        batteryVold = v;
-      } else if (int(vPer) != int(vPerold) && batteryoptions == BATTERY_PERCENT && abs(vPer - vPerold) > 0.5) {
-        tftPrint(ALEFT, String(vPer, 0) + "%", 279, 9, BatteryValueColor, BatteryValueColorSmooth, 16);
-        vPerold = vPer;
-      }
+    if (batteryoptions == BATTERY_VALUE && fabs(v - batteryVold) > 0.05) {
+      tftPrint(ALEFT, String(v, 2) + "V", 279, 9, BatteryValueColor, BatteryValueColorSmooth, 16);
+      batteryVold = v;
+    } else if (batteryoptions == BATTERY_PERCENT && fabs(vPer - vPerold) >= 1.0) {
+      tftPrint(ALEFT, String(vPer, 0) + "%", 279, 9, BatteryValueColor, BatteryValueColorSmooth, 16);
+      vPerold = vPer;
     }
   }
-  batteryVold = 0;
-  vPerold = 0;
 }
 
 void CheckBatteryWarning() {
@@ -4405,7 +4606,7 @@ void CheckBatteryWarning() {
 
 void DataPrint(String string) {
   if (XDRGTKUSB) Serial.print(string);
-  if (XDRGTKTCP) RemoteClient.print(string);
+  if (XDRGTKTCP) TcpPrint(string);
 }
 
 void TuneUp() {
@@ -4415,16 +4616,16 @@ void TuneUp() {
   if (stepsize == 0) {
     if (band > BAND_GAP) {
       if (frequency_AM <= MWHighEdgeSet && frequency_AM >= MWLowEdgeSet) {
-        if (!mwstepsize) {
+        if (!lwmwstepsize) {
           temp = FREQ_MW_STEP_9K;
           frequency_AM = (frequency_AM / FREQ_MW_STEP_9K) * FREQ_MW_STEP_9K;
-        } else if (mwstepsize) {
+        } else if (lwmwstepsize) {
           temp = FREQ_MW_STEP_10K;
           frequency_AM = (frequency_AM / FREQ_MW_STEP_10K) * FREQ_MW_STEP_10K;
         }
-      } else if (frequency_AM < MWLowEdgeSet) {
-        temp = FREQ_MW_STEP_9K;
-        frequency_AM = (frequency_AM / FREQ_MW_STEP_9K) * FREQ_MW_STEP_9K;
+      } else if (frequency_AM < MWLowEdgeSet) {                                            // LW follows the MW region setting
+        temp = lwmwstepsize ? FREQ_MW_STEP_10K : FREQ_MW_STEP_9K;
+        frequency_AM = (frequency_AM / temp) * temp;
       } else if (frequency_AM <= SWHighEdgeSet && frequency_AM >= SWLowEdgeSet) {
         temp = FREQ_SW_STEP_5K;
         frequency_AM = (frequency_AM / FREQ_SW_STEP_5K) * FREQ_SW_STEP_5K;
@@ -4452,12 +4653,12 @@ void TuneUp() {
   else if (stepsize == 2) temp = 10;
   else if (stepsize == 3) temp = 100;
   else if (stepsize == 4) temp = 1000;
-  if (rotaryaccelerate && rotarycounter > 2) temp *= 2;
+  if (rotarycounter > 2) temp *= 2;
 
   if (band == BAND_FM) {
     frequency += temp;
     if (scandxmode) {
-      while (IsFrequencyUsed(frequency) || presets[memorypos].band != BAND_FM) {
+      while (IsFrequencyUsed(frequency)) {
         frequency += temp;
       }
     }
@@ -4473,7 +4674,7 @@ void TuneUp() {
   } else if (band == BAND_OIRT) {
     frequency_OIRT += temp;
     if (scandxmode) {
-      while (IsFrequencyUsed(frequency_OIRT) || presets[memorypos].band != BAND_OIRT) {
+      while (IsFrequencyUsed(frequency_OIRT)) {
         frequency_OIRT += temp;
       }
     }
@@ -4499,7 +4700,7 @@ void TuneUp() {
     radio.SetFreqAM(frequency_AM);
     frequency_MW = frequency_AM;
   } else if (band == BAND_SW) {
-    if (rotaryaccelerate && rotarycounter > 2) temp *= 2;
+    if (rotarycounter > 2) temp *= 2;
     frequency_AM += temp;
     if (frequency_AM > SWHighEdgeSet) {
       frequency_AM = SWLowEdgeSet;
@@ -4511,7 +4712,7 @@ void TuneUp() {
 #ifdef HAS_AIR_BAND
   else if (band == BAND_AIR) {
     frequency_AM += temp;
-    if (frequency_AIR > AIRHighEdgeSet) {
+    if (frequency_AM > AIRHighEdgeSet) {
       frequency_AM = AIRLowEdgeSet;
       if (audiofeedback) EdgeBeeper();
     }
@@ -4521,7 +4722,7 @@ void TuneUp() {
 #endif
   radio.clearRDS(fullsearchrds);
   if (RDSSPYUSB) Serial.print("G:\r\nRESET-------\r\n\r\n");
-  if (RDSSPYTCP) RemoteClient.print("G:\r\nRESET-------\r\n\r\n");
+  if (RDSSPYTCP) TcpPrint("G:\r\nRESET-------\r\n\r\n");
 }
 
 void TuneDown() {
@@ -4530,17 +4731,17 @@ void TuneDown() {
   unsigned int temp = 0;
   if (stepsize == 0) {
     if (band > BAND_GAP) {
-      if (frequency_AM < MWHighEdgeSet && frequency_AM > MWLowEdgeSet) {
-        if (!mwstepsize) {
+      if (frequency_AM <= MWHighEdgeSet && frequency_AM >= MWLowEdgeSet) {                 // Inclusive edges, same as TuneUp
+        if (!lwmwstepsize) {
           temp = FREQ_MW_STEP_9K;
           frequency_AM = (frequency_AM / FREQ_MW_STEP_9K) * FREQ_MW_STEP_9K;
-        } else if (mwstepsize) {
+        } else if (lwmwstepsize) {
           temp = FREQ_MW_STEP_10K;
           frequency_AM = (frequency_AM / FREQ_MW_STEP_10K) * FREQ_MW_STEP_10K;
         }
-      } else if (frequency_AM < MWLowEdgeSet) {
-        temp = FREQ_MW_STEP_9K;
-        frequency_AM = (frequency_AM / FREQ_MW_STEP_9K) * FREQ_MW_STEP_9K;
+      } else if (frequency_AM < MWLowEdgeSet) {                                            // LW follows the MW region setting
+        temp = lwmwstepsize ? FREQ_MW_STEP_10K : FREQ_MW_STEP_9K;
+        frequency_AM = (frequency_AM / temp) * temp;
       } else {
         temp = FREQ_SW_STEP_5K;
         frequency_AM = (frequency_AM / FREQ_SW_STEP_5K) * FREQ_SW_STEP_5K;
@@ -4561,7 +4762,7 @@ void TuneDown() {
   else if (stepsize == 2) temp = 10;
   else if (stepsize == 3) temp = 100;
   else if (stepsize == 4) temp = 1000;
-  if (rotaryaccelerate && rotarycounter > 2) temp *= 2;
+  if (rotarycounter > 2) temp *= 2;
 
   if (band == BAND_FM) {
     frequency -= temp;
@@ -4598,7 +4799,7 @@ void TuneDown() {
     radio.SetFreqAM(frequency_AM);
     frequency_MW = frequency_AM;
   } else if (band == BAND_SW) {
-    if (rotaryaccelerate && rotarycounter > 2) temp *= 2;
+    if (rotarycounter > 2) temp *= 2;
     frequency_AM -= temp;
     if (frequency_AM < SWLowEdgeSet) {
       frequency_AM = SWHighEdgeSet;
@@ -4609,7 +4810,7 @@ void TuneDown() {
   }
   radio.clearRDS(fullsearchrds);
   if (RDSSPYUSB) Serial.print("G:\r\nRESET-------\r\n\r\n");
-  if (RDSSPYTCP) RemoteClient.print("G:\r\nRESET-------\r\n\r\n");
+  if (RDSSPYTCP) TcpPrint("G:\r\nRESET-------\r\n\r\n");
 }
 
 void EdgeBeeper() {
@@ -4617,12 +4818,12 @@ void EdgeBeeper() {
   if (radio.mute) {
     radio.setMute();
     if (!screenmute) {
-      tft.drawBitmap(249, 4, Speaker, 28, 24, PrimaryColor);
+      drawIcon(249, 4, Speaker, 28, 24, PrimaryColor);
     }
   } else {
     radio.setUnMute();
     if (!screenmute) {
-      tft.drawBitmap(249, 4, Speaker, 28, 24, GreyoutColor);
+      drawIcon(249, 4, Speaker, 28, 24, GreyoutColor);
     }
   }
 }
@@ -4639,14 +4840,14 @@ void Seek(bool mode) {
   }
 
   if (!screenmute) {
-    tft.drawBitmap(249, 4, Speaker, 28, 24, PrimaryColor);
+    drawIcon(249, 4, Speaker, 28, 24, PrimaryColor);
   }
   if (!mode) TuneDown(); else TuneUp();
   delay(50);
 
   ShowFreq(0);
   if (XDRGTKUSB || XDRGTKTCP) {
-    if (band == BAND_FM) DataPrint("M0\nT" + String(frequency * 10) + "\n"); else if (band == BAND_OIRT) DataPrint("M0\nT" + String(frequency_OIRT * 10) + "\n"); else DataPrint("M1\nT" + String(frequency_AM) + "\n");
+    AnnounceFreq();
   }
 
   if (band < BAND_GAP) {
@@ -4655,13 +4856,13 @@ void Seek(bool mode) {
       seek = false;
       radio.setUnMute();
       if (!screenmute) {
-        tft.drawBitmap(249, 4, Speaker, 28, 24, GreyoutColor);
+        drawIcon(249, 4, Speaker, 28, 24, GreyoutColor);
       }
       store = true;
     } else {
       seek = true;
       if (RDSSPYUSB) Serial.print("G:\r\nRESET-------\r\n\r\n");
-      if (RDSSPYTCP) RemoteClient.print("G:\r\nRESET-------\r\n\r\n");
+      if (RDSSPYTCP) TcpPrint("G:\r\nRESET-------\r\n\r\n");
     }
   } else {
     radio.getStatusAM(SStatus, USN, WAM, OStatus, BW, MStatus, CN);
@@ -4669,7 +4870,7 @@ void Seek(bool mode) {
       seek = false;
       radio.setUnMute();
       if (!screenmute) {
-        tft.drawBitmap(249, 4, Speaker, 28, 24, GreyoutColor);
+        drawIcon(249, 4, Speaker, 28, 24, GreyoutColor);
       }
       store = true;
     } else {
@@ -4737,12 +4938,12 @@ void read_encoder() {
   } else {
     if (encval > 3) {
       if (rotarymode) rotary = -1; else rotary = 1;
-      rotarycounter++;
+      rotarycounter = rotarycounter + 1;                                                        // ++ on a volatile is deprecated in C++20
       rotarytimer = millis();
       encval = 0;
     } else if (encval < -3) {
       if (rotarymode) rotary = 1; else rotary = -1;
-      rotarycounter++;
+      rotarycounter = rotarycounter + 1;                                                        // ++ on a volatile is deprecated in C++20
       rotarytimer = millis();
       encval = 0;
     }
@@ -4844,13 +5045,15 @@ void DefaultSettings() {
   EEPROM.writeString(EE_STRING_RABBITEARSUSER, "");
   EEPROM.writeString(EE_STRING_RABBITEARSPASSWORD, "");
   EEPROM.writeByte(EE_BYTE_USESQUELCH, 1);
+  EEPROM.writeByte(EE_BYTE_PISQUELCH, 0);
+  EEPROM.writeByte(EE_BYTE_FIXEDSQUELCH, 0);
+  EEPROM.writeByte(EE_BYTE_SQUELCHLEVEL, 30);
+  EEPROM.writeByte(EE_BYTE_EONTA, 0);
   EEPROM.writeByte(EE_BYTE_SHOWMODULATION, 1);
   EEPROM.writeByte(EE_BYTE_AM_NB, 0);
   EEPROM.writeByte(EE_BYTE_FM_NB, 0);
   EEPROM.writeByte(EE_BYTE_AUDIOMODE, 0);
   EEPROM.writeByte(EE_BYTE_TOUCH_ROTATING, 0);
-  EEPROM.writeUInt(EE_UINT16_LOWEDGEOIRTSET, 0);
-  EEPROM.writeUInt(EE_UINT16_HIGHEDGEOIRTSET, 0);
   EEPROM.writeByte(EE_BYTE_POWEROPTIONS, 1);
   EEPROM.writeByte(EE_BYTE_CURRENTTHEME, 0);
   EEPROM.writeByte(EE_BYTE_FMDEFAULTSTEPSIZE, 1);
@@ -4952,6 +5155,23 @@ void DefaultSettings() {
   handleCreateNewLogbook();
 }
 
+// Draw an anti-aliased pictogram: an 8-bit coverage mask blended with the background colour,
+// the same way the smooth fonts are drawn. Drawing in BackgroundColor erases the pictogram,
+// as it did with the old 1-bit bitmaps. The pictograms always sit on a plain background.
+void drawIcon(int x, int y, const uint8_t *mask, int w, int h, int color) {
+  if (color == BackgroundColor) {
+    tft.fillRect(x, y, w, h, BackgroundColor);
+    return;
+  }
+  uint16_t buf[35 * 25];                                                                        // Largest pictogram
+  if (w * h > 35 * 25) return;
+  for (int i = 0; i < w * h; i++) buf[i] = tft.alphaBlend(pgm_read_byte(mask + i), color, BackgroundColor);
+  bool swap = tft.getSwapBytes();
+  tft.setSwapBytes(true);                                                                       // Native colour values, as alphaBlend returns them
+  tft.pushImage(x, y, w, h, buf);
+  tft.setSwapBytes(swap);
+}
+
 void tftReplace(int8_t offset, const String & textold, const String & text, int16_t x, int16_t y, int color, int smoothcolor, int background, uint8_t fontsize) {
   const uint8_t *selectedFont = nullptr;
   if (language == LANGUAGE_CHS) {
@@ -5044,6 +5264,79 @@ void deepSleep() {
   esp_deep_sleep_start();
 }
 
+// The EiBi download needs heap that the main screen sprites occupy; the popup only uses OneBigLineSprite.
+void ReleaseMainSprites() {
+  FrequencySprite.unloadFont();
+  FrequencySprite.deleteSprite();
+  RDSSprite.unloadFont();
+  RDSSprite.deleteSprite();
+  PSSprite.unloadFont();
+  PSSprite.deleteSprite();
+  SquelchSprite.deleteSprite();
+  FullLineSprite.unloadFont();
+  FullLineSprite.deleteSprite();
+  SignalSprite.deleteSprite();
+}
+
+void LoadFrequencyFont() {
+  switch (freqfont) {
+    case 1: FrequencySprite.loadFont(FREQFONT1); break;
+    case 2: FrequencySprite.loadFont(FREQFONT2); break;
+    case 3: FrequencySprite.loadFont(FREQFONT3); break;
+    case 4: FrequencySprite.loadFont(FREQFONT4); break;
+    default: FrequencySprite.loadFont(FREQFONT0); break;
+  }
+}
+
+void OpenDXModeMenu() {                                                                         // Keypad shortcut to the DX mode menu
+  freq_in = 0;
+  menuoption = ITEM1;
+  menupage = DXMODE;
+  menuitem = 0;
+#ifdef DYNAMIC_SPI_SPEED
+  if (spispeed == SPI_SPEED_AUTO) tft.setSPISpeed(40);
+#endif
+  submenu = true;
+  menu = true;
+  PSSprite.unloadFont();
+  if (language == LANGUAGE_CHS) PSSprite.loadFont(FONT16_CHS); else PSSprite.loadFont(FONT16);
+  BuildMenu();
+  cueOpen();
+}
+
+void RestoreMainSprites() {
+  FrequencySprite.createSprite(200, 50);
+  FrequencySprite.setTextDatum(TR_DATUM);
+  FrequencySprite.setSwapBytes(true);
+  FrequencySprite.setTextWrap(false);
+
+  RDSSprite.createSprite(165, 19);
+  RDSSprite.setTextDatum(TL_DATUM);
+  RDSSprite.setTextWrap(false);
+
+  PSSprite.createSprite(150, 32);
+  PSSprite.setTextDatum(TL_DATUM);
+  PSSprite.setSwapBytes(true);
+  PSSprite.setTextWrap(false);
+
+  SquelchSprite.createSprite(27, 19);
+  SquelchSprite.setTextDatum(TL_DATUM);
+  SquelchSprite.setSwapBytes(true);
+  SquelchSprite.setTextWrap(false);
+
+  FullLineSprite.createSprite(308, 19);
+  FullLineSprite.setSwapBytes(true);
+  FullLineSprite.setTextWrap(false);
+
+  SignalSprite.createSprite(80, 48);
+  SignalSprite.setTextColor(PrimaryColor, PrimaryColorSmooth, false);
+  SignalSprite.setTextDatum(TR_DATUM);
+  SignalSprite.setSwapBytes(true);
+  SignalSprite.setTextWrap(false);
+
+  UpdateFonts(0);
+}
+
 void UpdateFonts(byte mode) {
   switch (mode) {
     case 0:                                 // Use in radio mode
@@ -5080,7 +5373,7 @@ void cancelDXScan() {
   scandxmode = false;
   if (scanmute) {
     radio.setUnMute();
-    tft.drawBitmap(249, 4, Speaker, 28, 24, GreyoutColor);
+    drawIcon(249, 4, Speaker, 28, 24, GreyoutColor);
 
     if (!flashing) {
       tft.fillRoundRect(2, 80, 40, 18, 2, SecondaryColor);
@@ -5134,13 +5427,15 @@ void endMenu() {
   EEPROM.writeByte(EE_BYTE_RDS_FILTER, radio.rds.filter);
   EEPROM.writeByte(EE_BYTE_RDS_PIERRORS, radio.rds.pierrors);
   EEPROM.writeByte(EE_BYTE_USESQUELCH, usesquelch);
+  EEPROM.writeByte(EE_BYTE_PISQUELCH, pisquelch);
+  EEPROM.writeByte(EE_BYTE_FIXEDSQUELCH, fixedsquelch);
+  EEPROM.writeByte(EE_BYTE_SQUELCHLEVEL, squelchlevel);
+  EEPROM.writeByte(EE_BYTE_EONTA, eontaswitch);
   EEPROM.writeByte(EE_BYTE_SHOWMODULATION, showmodulation);
   EEPROM.writeByte(EE_BYTE_AM_NB, amnb);
   EEPROM.writeByte(EE_BYTE_FM_NB, fmnb);
   EEPROM.writeByte(EE_BYTE_AUDIOMODE, audiomode);
   EEPROM.writeByte(EE_BYTE_TOUCH_ROTATING, touchrotating);
-  EEPROM.writeUInt(EE_UINT16_LOWEDGEOIRTSET, LowEdgeOIRTSet);
-  EEPROM.writeUInt(EE_UINT16_HIGHEDGEOIRTSET, HighEdgeOIRTSet);
   EEPROM.writeByte(EE_BYTE_HARDWARE_MODEL, hardwaremodel);
   EEPROM.writeByte(EE_BYTE_POWEROPTIONS, poweroptions);
   EEPROM.writeByte(EE_BYTE_CURRENTTHEME, CurrentTheme);
@@ -5159,7 +5454,7 @@ void endMenu() {
   EEPROM.writeByte(EE_BYTE_FM_DEEMPHASIS, fmdeemphasis);
   EEPROM.writeByte(EE_BYTE_FASTPS, radio.rds.fastps);
   EEPROM.writeByte(EE_BYTE_TOT, tot);
-  EEPROM.writeByte(EE_BYTE_MWREGION, mwstepsize);
+  EEPROM.writeByte(EE_BYTE_MWREGION, lwmwstepsize);
 #ifdef HAS_AIR_BAND
   EEPROM.writeByte(EE_BYTE_AIRSTEPSIZE, airstepsize);
 #endif
@@ -5200,6 +5495,7 @@ void endMenu() {
   Serial.end();
   if (wifi) remoteip = IPAddress (WiFi.localIP()[0], WiFi.localIP()[1], WiFi.localIP()[2], subnetclient);
   if (USBmode) Serial.begin(19200); else Serial.begin(115200);
+  Serial.setTimeout(100);                                                                       // readStringUntil() waits at most 100 ms for a line end
 
   leave = true;
   PSSprite.unloadFont();
@@ -5247,7 +5543,7 @@ void startFMDXScan() {
   }
   if (scanmute) {
     radio.setMute();
-    tft.drawBitmap(249, 4, Speaker, 28, 24, PrimaryColor);
+    drawIcon(249, 4, Speaker, 28, 24, PrimaryColor);
     SQ = true;
     Squelchold = -2;
   }
@@ -5307,7 +5603,7 @@ void ApplySPISpeed() {
 #ifdef DYNAMIC_SPI_SPEED
   if (spispeed == SPI_SPEED_DEFAULT) {
     tft.setSPISpeed(SPI_FREQUENCY / 1000000);
-  } else if (spispeed == 7) {
+  } else if (spispeed == SPI_SPEED_AUTO) {
     setAutoSpeedSPI();
   } else {
     tft.setSPISpeed(spispeed * 10);
@@ -5467,7 +5763,7 @@ uint8_t doAutoMemory(uint16_t startfreq, uint16_t stopfreq, uint8_t startmem, ui
       percentold = percent;
     }
     if (digitalRead(MODEBUTTON) == LOW) {
-      while (digitalRead(MODEBUTTON)) delay(50);
+      while (digitalRead(MODEBUTTON) == LOW) delay(50);
       error = 2;
       stopScanning = true;
       break;
@@ -5506,12 +5802,11 @@ void doBandToggle() {
     radio.clearRDS(fullsearchrds);
     StoreFrequency();
     SelectBand();
-    cuePosition(band < BAND_GAP ? band : band - 1, 6);  // OIRT, FM, LW, MW, SW, AIR
+    // Position tick for the new band; in morse mode the band letter follows instead.
+    if (audiofeedback != AUDIO_MORSE) cuePosition(band < BAND_GAP ? band : band - 1, 6);  // OIRT, FM, LW, MW, SW, AIR
     MorseFrequency(true);
     if (XDRGTKUSB || XDRGTKTCP) {
-      if (band == BAND_FM) DataPrint("M0\nT" + String(frequency * 10) + "\n");
-      else if (band == BAND_OIRT) DataPrint("M0\nT" + String(frequency_OIRT * 10) + "\n");
-      else DataPrint("M1\nT" + String(frequency_AM) + "\n");
+      AnnounceFreq();
     }
   } else {
     scanmodeold = tunemode;
@@ -5603,15 +5898,49 @@ byte numval[16] = {
   2, 3, 127, 5, 6, 0, 9, 13, 8, 7, 4, 1, 0, 0, 0, 0
 };
 
+static bool DirectFrequencyEntryActive() {
+  return freq_in > 0 && tunemode != TUNE_MEM && !scandxmode &&
+         !screenmute && !screensavertriggered && !batteryWarningActive &&
+         !BWtune && !freqkeypadtune && !freqBandPicker && !menu &&
+         !advancedRDS && !rdsstatscreen && !afscreen;
+}
+
+// P2 is noisy on some sets. Keep it out of digit scanning and accept only a
+// debounced press/release while editing; a held key at boot cannot be a click.
+static bool DXBackspaceClick(bool down, bool enabled) {
+  static bool lastDown = true, stableDown = true, armed = false;
+  static unsigned long changedAt = 0;
+  const unsigned long now = millis();
+  if (!enabled) armed = false;
+  if (down != lastDown) {
+    lastDown = down;
+    changedAt = now;
+  }
+  if (now - changedAt < 20 || down == stableDown) return false;
+  stableDown = down;
+  if (down) {
+    armed = enabled;
+    return false;
+  }
+  const bool click = armed && enabled;
+  armed = false;
+  return click;
+}
+
 int GetNum(void) {
-  // DP-666 keypad on a PCA9555: 12 keys on P0..P11, active low. P2 is skipped (it
-  // opened the menu spontaneously), P12..P15 are not connected and never count.
+  // DP-666 keypad on a PCA9555: 12 keys on P0..P11. P2 (DX) is handled separately
+  // for backspace; P12..P15 are not connected and never count.
+  // Not every key line idles high: on some sets half of them idle low and go high
+  // while pressed. A key is therefore a line that differs from its rest level. The
+  // rest level is learned at the first read and corrected when a line stays away
+  // from it for a long time (a key held during boot).
   const uint16_t usable = 0x0FFB;
-  static int heldNum = -1;
   static bool firstRead = true;
-  static uint16_t stuckMask = 0;          // pins ignored until seen high again
-  static uint16_t lastLow = 0;            // previous sample, for confirmation
-  static unsigned long lowSince[16];      // when each pin went low, 0 = high
+  static uint16_t restLevel = 0;          // level of each pin with no key pressed
+  static uint16_t stuckMask = 0;          // pins ignored until back at rest
+  static uint16_t lastActive = 0;         // previous sample, for confirmation
+  static uint16_t confirmed = 0;          // last confirmed state, for edge detection
+  static unsigned long awaySince[16];     // when each pin left its rest level, 0 = at rest
 
   Wire.beginTransmission(0x20);
   Wire.write(0x00);
@@ -5623,68 +5952,63 @@ int GetNum(void) {
   }
   uint16_t raw = Wire.read() & 0xFF;
   raw |= (Wire.read() & 0xFF) << 8;
-  uint16_t low = (~raw) & usable;         // pressed pins
 
   if (firstRead) {
-    // A pin that is already low at boot is not a key press; ignore it until it releases.
     firstRead = false;
-    stuckMask = low;
-    lastLow = low;
+    restLevel = raw;
     return -1;
   }
 
   unsigned long now = millis();
   if (now == 0) now = 1;
+  uint16_t away = raw ^ restLevel;        // pins that differ from their rest level
   for (byte b = 0; b < 16; b++) {
     uint16_t bit = 1 << b;
-    if (!(usable & bit)) continue;
-    if (low & bit) {
-      if (lowSince[b] == 0) lowSince[b] = now;
-      else if (now - lowSince[b] > 2000) stuckMask |= bit;   // held or stuck: stop counting it
+    if (away & bit) {
+      if (awaySince[b] == 0) awaySince[b] = now;
+      else if (now - awaySince[b] > 10000) {                 // this is the real rest level after all
+        restLevel ^= bit;
+        away &= ~bit;
+        awaySince[b] = 0;
+        stuckMask &= ~bit;
+      } else if (now - awaySince[b] > 2000) stuckMask |= bit; // held or stuck: stop counting it
     } else {
-      lowSince[b] = 0;
-      stuckMask &= ~bit;                                      // released: usable again
+      awaySince[b] = 0;
+      stuckMask &= ~bit;                                      // back at rest: usable again
     }
   }
+  away &= ~stuckMask;
 
-  uint16_t pressed = low & ~stuckMask;
+  uint16_t active = away & usable;        // keys pressed right now
+  const bool dxClick = DXBackspaceClick(away & 0x0004, DirectFrequencyEntryActive() && !active);
 
   // Accept a state only when two consecutive samples agree (glitch filter, 25 ms poll).
-  if (pressed != lastLow) {
-    lastLow = pressed;
+  if (active != lastActive) {
+    lastActive = active;
     return -1;
   }
 
-  byte cnt = 0;
-  byte key = 0;
-  for (byte b = 0; b < 12; b++) {
-    if (pressed & (1 << b)) {
-      cnt++;
-      key = b;
-    }
+  // A key counts once, when its line becomes active. A second key pressed while the
+  // first is still down counts as well, so quick typing does not lose digits.
+  uint16_t newKeys = active & ~confirmed;
+  confirmed = active;
+  if (newKeys && !(newKeys & (newKeys - 1))) {              // exactly one new key
+    byte key = 0;
+    while (!(newKeys & (1 << key))) key++;
+    keypadtimer = now;
+    return numval[key];
   }
 
-  if (cnt == 1) {
-    if (heldNum == -1) {
-      heldNum = numval[key];
-      keypadtimer = millis();
-      return heldNum;
-    }
-  } else if (cnt == 0) {
-    heldNum = -1;
+  if (dxClick) {
+    keypadtimer = now;
+    return 127;
   }
-
   return -1;
 }
 
+
 void ShowNum(int val, int color, int colorSmooth) {
-  switch (freqfont) {
-    case 1: FrequencySprite.loadFont(FREQFONT1); break;
-    case 2: FrequencySprite.loadFont(FREQFONT2); break;
-    case 3: FrequencySprite.loadFont(FREQFONT3); break;
-    case 4: FrequencySprite.loadFont(FREQFONT4); break;
-    default: FrequencySprite.loadFont(FREQFONT0); break;
-  }
+  LoadFrequencyFont();
 
   FrequencySprite.setTextDatum(TR_DATUM);
 
@@ -5754,7 +6078,7 @@ void ApplyBandMatch(byte b, int freq) {
   }
   radio.clearRDS(fullsearchrds);
   if (RDSSPYUSB) Serial.print("G:\r\nRESET-------\r\n\r\n");
-  if (RDSSPYTCP) RemoteClient.print("G:\r\nRESET-------\r\n\r\n");
+  if (RDSSPYTCP) TcpPrint("G:\r\nRESET-------\r\n\r\n");
 }
 
 // Returns 0 = rejected, 1 = applied, 2 = band picker popup opened for an ambiguous entry.
@@ -5770,7 +6094,7 @@ int TuneFreq(int temp) {
     if (audiofeedback) EdgeBeeper();
     radio.clearRDS(fullsearchrds);
     if (RDSSPYUSB) Serial.print("G:\r\nRESET-------\r\n\r\n");
-    if (RDSSPYTCP) RemoteClient.print("G:\r\nRESET-------\r\n\r\n");
+    if (RDSSPYTCP) TcpPrint("G:\r\nRESET-------\r\n\r\n");
     return 0;
   }
 
@@ -5781,12 +6105,15 @@ int TuneFreq(int temp) {
 
   // Valid in more than one band: popup with the concrete choices, e.g. FM 96.80 MHz
   // or SW 9680 kHz. The touch entry screen has its own band buttons instead.
+  // The current band is preselected when it is one of the choices, so a second
+  // Enter stays in the band you are listening to.
   freqPickerCount = count;
+  freqPickerSel = 0;
   for (byte i = 0; i < count; i++) {
     freqPickerBands[i] = matchBands[i];
     freqPickerFreqs[i] = matchFreqs[i];
+    if (matchBands[i] == band) freqPickerSel = i;
   }
-  freqPickerSel = 0;
   freqBandPicker = true;
   BuildFreqBandPicker();
   return 2;
@@ -5872,9 +6199,7 @@ void FreqKeypadConfirm() {
     CancelFreqEntry();
     store = true;
     if (XDRGTKUSB || XDRGTKTCP) {
-      if (band == BAND_FM) DataPrint("M0\nT" + String(frequency * 10) + "\n");
-      else if (band == BAND_OIRT) DataPrint("M0\nT" + String(frequency_OIRT * 10) + "\n");
-      else DataPrint("M1\nT" + String(frequency_AM) + "\n");
+      AnnounceFreq();
     }
     return;
   }
@@ -5949,6 +6274,13 @@ void FreqInputCycleBand() {
   showFreqInputStatus();
 }
 
+void NumpadBackspace() {
+  if (!DirectFrequencyEntryActive()) return;
+  freq_in /= 10;
+  if (freq_in) ShowNum(freq_in); else ShowFreq(0);
+  cueBackspace();
+}
+
 void NumpadProcess(int num) {
   if (scandxmode) {
     if (num == 127) {
@@ -5957,19 +6289,7 @@ void NumpadProcess(int num) {
     }
   } else if (tunemode == TUNE_MEM) {
     if (num == 127) {
-      freq_in = 0;
-      menuoption = ITEM1;
-      menupage = DXMODE;
-      menuitem = 0;
-#ifdef DYNAMIC_SPI_SPEED
-      if (spispeed == 7) tft.setSPISpeed(40);
-#endif
-      submenu = true;
-      menu = true;
-      PSSprite.unloadFont();
-      if (language == LANGUAGE_CHS) PSSprite.loadFont(FONT16_CHS); else PSSprite.loadFont(FONT16);
-      BuildMenu();
-      cueOpen();
+      OpenDXModeMenu();
     } else if (num == 13) {
       if (freq_in > 0 && freq_in <= EE_PRESETS_CNT) {
         byte oldmemorypos = memorypos;
@@ -5984,13 +6304,7 @@ void NumpadProcess(int num) {
           ShowMemoryPos();
         } else if (IsStationEmpty()) {
           // Flash red and revert
-          switch (freqfont) {
-            case 1: FrequencySprite.loadFont(FREQFONT1); break;
-            case 2: FrequencySprite.loadFont(FREQFONT2); break;
-            case 3: FrequencySprite.loadFont(FREQFONT3); break;
-            case 4: FrequencySprite.loadFont(FREQFONT4); break;
-            default: FrequencySprite.loadFont(FREQFONT0); break;
-          }
+          LoadFrequencyFont();
           FrequencySprite.setTextDatum(TR_DATUM);
           FrequencySprite.fillSprite(BackgroundColor);
           FrequencySprite.setTextColor(SignificantColor, SignificantColorSmooth, false);
@@ -6035,25 +6349,13 @@ void NumpadProcess(int num) {
     }
   } else {
     if (num == 127) {
-      freq_in = 0;
-      menuoption = ITEM1;
-      menupage = DXMODE;
-      menuitem = 0;
-#ifdef DYNAMIC_SPI_SPEED
-      if (spispeed == 7) tft.setSPISpeed(40);
-#endif
-      submenu = true;
-      menu = true;
-      PSSprite.unloadFont();
-      if (language == LANGUAGE_CHS) PSSprite.loadFont(FONT16_CHS); else PSSprite.loadFont(FONT16);
-      BuildMenu();
-      cueOpen();
+      OpenDXModeMenu();
     } else if (num == 13) {
       if (freq_in != 0) {
         int result = TuneFreq(freq_in);
         if (result == 1) {
           if (XDRGTKUSB || XDRGTKTCP) {
-            if (band == BAND_FM) DataPrint("M0\nT" + String(frequency * 10) + "\n"); else if (band == BAND_OIRT) DataPrint("M0\nT" + String(frequency_OIRT * 10) + "\n"); else DataPrint("M1\nT" + String(frequency_AM) + "\n");
+            AnnounceFreq();
           }
           if (!memorystore) {
             if (!memtune) radio.clearRDS(fullsearchrds);

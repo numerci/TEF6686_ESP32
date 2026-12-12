@@ -3,7 +3,7 @@
 
 // [number of languages][number of texts]
 
-static const char* const myLanguage[23][352] PROGMEM = {
+static const char* const myLanguage[23][358] PROGMEM = {
   { "English", // English
     "Rotary direction changed", // 1
     "Please release button", // 2
@@ -173,14 +173,14 @@ static const char* const myLanguage[23][352] PROGMEM = {
     "Identifier", // 166
     "Purchase", // 167
     "Get data", // 168
-    "MW default stepsize", // 169
+    "LW/MW default stepsize", // 169
     "Tangerine", // 170
     "Ocean", // 171
     "Indigo", // 172
     "Battery options", // 173
     "Show voltage", // 174
     "Show percentage", // 175
-    "RT buffering", // 176
+    "Show raw RT", // 176
     "Main settings", // 177
     "Audio settings", // 178
     "Display settings", // 179
@@ -355,7 +355,13 @@ static const char* const myLanguage[23][352] PROGMEM = {
     "Release all\ncontrols", // 348
     "Full scale", // 349
     "ARS display", // 350
-    "On + morse" // 351
+    "On + morse", // 351
+    "Download EiBi schedule", // 352
+    "Downloading", // 353
+    "Download failed", // 354
+    "PI squelch", // 355
+    "EON TA switch", // 356
+    "Fixed" // 357
   },
 
   { "Nederlands", // Dutch
@@ -527,14 +533,14 @@ static const char* const myLanguage[23][352] PROGMEM = {
     "Identificatie", // 166
     "Aankoop", // 167
     "Verkrijg data", // 168
-    "MW standaard\nstapgrootte", // 169
+    "LW/MW standaard\nstapgrootte", // 169
     "Tangerine", // 170
     "Ocean", // 171
     "Indigo", // 172
     "Batterij weergave", // 173
     "Toon spanning", // 174
     "Toon percentage", // 175
-    "RT buffer", // 176
+    "Toon ruwe RT", // 176
     "Algemeen", // 177
     "Audio", // 178
     "Weergave", // 179
@@ -709,7 +715,13 @@ static const char* const myLanguage[23][352] PROGMEM = {
     "Laat alle\nbedieningen los", // 348
     "Volle uitslag", // 349
     "ARS display", // 350
-    "Aan + morse" // 351
+    "Aan + morse", // 351
+    "EiBi-schema downloaden", // 352
+    "Downloaden", // 353
+    "Download mislukt", // 354
+    "PI-squelch", // 355
+    "EON TA-omschakeling", // 356
+    "Vast" // 357
   },
 
   { "Polski", // Polish
@@ -881,14 +893,14 @@ static const char* const myLanguage[23][352] PROGMEM = {
     "Identyfikator", // 166
     "Zakup", // 167
     "Pobierz dane", // 168
-    "Domyślny krok MW", // 169
+    "Domyślny krok LW/MW", // 169
     "Mandarynka", // 170
     "Ocean", // 171
     "Indygo", // 172
     "Opcje baterii", // 173
     "Pokaż napięcie", // 174
     "Pokaż procent naład.", // 175
-    "Buforowanie RT", // 176
+    "Pokaż surowy RT", // 176
     "Główne ustawienia", // 177
     "Ustawienia dźwięku", // 178
     "Ustawienia wyświetlacza", // 179
@@ -1063,7 +1075,13 @@ static const char* const myLanguage[23][352] PROGMEM = {
     "Zwolnij wszystkie\nprzyciski", // 348
     "Pełna skala", // 349
     "ARS display", // 350
-    "Włącz. + morse" // 351
+    "Włącz. + morse", // 351
+    "Pobierz harmonogram EiBi", // 352
+    "Pobieranie", // 353
+    "Błąd pobierania", // 354
+    "Blokada PI", // 355
+    "Przełączanie EON TA", // 356
+    "Stały" // 357
   },
 
   { "Hrvatski", // Croatian
@@ -1235,14 +1253,14 @@ static const char* const myLanguage[23][352] PROGMEM = {
     "Identifikator", // 166
     "Kupnja", // 167
     "Primi podatke", // 168
-    "MW zadana veličina koraka", // 169
+    "LW/MW zadana veličina koraka", // 169
     "Tangerine", // 170
     "Ocean", // 171
     "Indigo", // 172
     "Postavke za bateriju", // 173
     "Prikaži napon", // 174
     "Prikaži postotak", // 175
-    "RT pufer", // 176
+    "Prikaži sirovi RT", // 176
     "Glavno", // 177
     "Zvuk", // 178
     "Zaslon", // 179
@@ -1417,7 +1435,13 @@ static const char* const myLanguage[23][352] PROGMEM = {
     "Otpustite sve\nkontrole", // 348
     "Puni otklon", // 349
     "ARS display", // 350
-    "Uključeno + morse" // 351
+    "Uključeno + morse", // 351
+    "Preuzmi EiBi raspored", // 352
+    "Preuzimanje", // 353
+    "Preuzimanje neuspjelo", // 354
+    "PI squelch", // 355
+    "EON TA prebacivanje", // 356
+    "Fiksno" // 357
   },
 
   { "Ελληνικά", // Greek
@@ -1589,14 +1613,14 @@ static const char* const myLanguage[23][352] PROGMEM = {
     "Αναγνωριστικό", // 166
     "Αγορά", // 167
     "Λήψη δεδομένων", // 168
-    "Προεπιλεγμένο μέγεθος\nβήματος ΑΜ", // 169
+    "Προεπιλεγμένο μέγεθος\nβήματος LW/MW", // 169
     "Μανταρινί", // 170
     "Ωκεανός", // 171
     "Ινδικό", // 172
     "Επιλογές μπαταρίας", // 173
     "Εμφάνιση τάσης", // 174
     "Εμφάνιση ποσοστού", // 175
-    "RT προφόρτωση", // 176
+    "Εμφάνιση ακατέργαστου RT", // 176
     "Βασικές ρυθμίσεις", // 177
     "Ρυθμίσεις ήχου", // 178
     "Ρυθμίσεις εμφάνισης", // 179
@@ -1771,7 +1795,13 @@ static const char* const myLanguage[23][352] PROGMEM = {
     "Αφήστε όλα\nτα χειριστήρια", // 348
     "Πλήρης κλίμακα", // 349
     "ARS display", // 350
-    "Ενεργό + μορς" // 351
+    "Ενεργό + μορς", // 351
+    "Λήψη προγράμματος EiBi", // 352
+    "Λήψη", // 353
+    "Η λήψη απέτυχε", // 354
+    "PI squelch", // 355
+    "Εναλλαγή EON TA", // 356
+    "Σταθερό" // 357
   },
 
   { "Română", // Romanian
@@ -1943,14 +1973,14 @@ static const char* const myLanguage[23][352] PROGMEM = {
     "Identificare", // 166
     "Cumpără", // 167
     "Preiau date", // 168
-    "Pași MW impliciți", // 169
+    "Pași LW/MW impliciți", // 169
     "Tangerine", // 170
     "Ocean", // 171
     "Indigo", // 172
     "Opțiuni Baterie", // 173
     "Arată tensiunea", // 174
     "Arată procente", // 175
-    "Porțiune RT", // 176
+    "Afișează RT brut", // 176
     "Setări de bază", // 177
     "Setări Audio", // 178
     "Setări ecran", // 179
@@ -2125,7 +2155,13 @@ static const char* const myLanguage[23][352] PROGMEM = {
     "Eliberați toate\ncomenzile", // 348
     "Scală completă", // 349
     "ARS display", // 350
-    "Pornit + morse" // 351
+    "Pornit + morse", // 351
+    "Descarcă programul EiBi", // 352
+    "Descărcare", // 353
+    "Descărcare eșuată", // 354
+    "Squelch PI", // 355
+    "Comutare EON TA", // 356
+    "Fix" // 357
   },
 
   { "Deutsch", // German
@@ -2297,14 +2333,14 @@ static const char* const myLanguage[23][352] PROGMEM = {
     "Musik-ID", // 166
     "Bezugsquelle", // 167
     "Empfange Daten", // 168
-    "MW\nStandardschrittweite", // 169
+    "LW/MW\nStandardschrittweite", // 169
     "Tangerine", // 170
     "Ocean", // 171
     "Indigo", // 172
     "Akkuoptionen", // 173
     "Spannung anzeigen", // 174
     "Prozente anzeigen", // 175
-    "RT puffern", // 176
+    "Zeige RT mit\nSteuerzeichen", // 176
     "Haupteinstellungen", // 177
     "Audioeinstellungen", // 178
     "Anzeigeeinstellungen", // 179
@@ -2478,8 +2514,14 @@ static const char* const myLanguage[23][352] PROGMEM = {
     "Einstellungen und\nSenderspeicher löschen?", // 347
     "Alle Bedienelemente\nloslassen", // 348
     "Vollausschlag", // 349
-    "ARS display", // 350
-    "Ein + Morse" // 351
+    "ARS Display", // 350
+    "Ein + Morse", // 351
+    "EiBi-Sendeplan laden", // 352
+    "Herunterladen", // 353
+    "Download fehlgeschlagen", // 354
+    "PI-Rauschsperre", // 355
+    "EON TA-Umschaltung", // 356
+    "Fest" // 357
   },
 
   { "Čeština", // Czech
@@ -2651,14 +2693,14 @@ static const char* const myLanguage[23][352] PROGMEM = {
     "Identifikátor", // 166
     "Nákup", // 167
     "Získat data", // 168
-    "Výchozí krok ladění MW", // 169
+    "Výchozí krok ladění LW/MW", // 169
     "Tangerine", // 170
     "Ocean", // 171
     "Indigo", // 172
     "Úroveň nabití baterie", // 173
     "Zobrazit napětí", // 174
     "Zobrazit procenta", // 175
-    "RT buffering", // 176
+    "Zobrazit surový RT", // 176
     "Hlavní nastavení", // 177
     "Nastavení zvuku", // 178
     "Nastavení displeje", // 179
@@ -2833,7 +2875,13 @@ static const char* const myLanguage[23][352] PROGMEM = {
     "Uvolněte všechny\novládací prvky", // 348
     "Plná výchylka", // 349
     "ARS display", // 350
-    "Zap. + morse" // 351
+    "Zap. + morse", // 351
+    "Stáhnout rozvrh EiBi", // 352
+    "Stahování", // 353
+    "Stahování selhalo", // 354
+    "PI squelch", // 355
+    "Přepínání EON TA", // 356
+    "Pevná" // 357
   },
 
   { "Magyar", // Hungarian
@@ -3005,14 +3053,14 @@ static const char* const myLanguage[23][352] PROGMEM = {
     "Azonosító", // 166
     "Vásárlás", // 167
     "Adatok lekérése", // 168
-    "MW alap. lépésköz", // 169
+    "LW/MW alap. lépésköz", // 169
     "Tangerin", // 170
     "Óceán", // 171
     "Indigó", // 172
     "Akkumulátor jelzése", // 173
     "Feszültség mutatása", // 174
     "Százalék mutatása", // 175
-    "RT pufferelés", // 176
+    "Nyers RT mutatása", // 176
     "Fő beállítások", // 177
     "Audió beállítások", // 178
     "Kijelző beállítások", // 179
@@ -3187,7 +3235,13 @@ static const char* const myLanguage[23][352] PROGMEM = {
     "Engedjen el minden\nkezelőszervet", // 348
     "Végkitérés", // 349
     "ARS display", // 350
-    "Be + morze" // 351
+    "Be + morze", // 351
+    "EiBi menetrend letöltése", // 352
+    "Letöltés", // 353
+    "Letöltés sikertelen", // 354
+    "PI zajzár", // 355
+    "EON TA átkapcsolás", // 356
+    "Rögzített" // 357
   },
 
   { "Français", // French
@@ -3359,14 +3413,14 @@ static const char* const myLanguage[23][352] PROGMEM = {
     "Identifiant", // 166
     "Acheter", // 167
     "Obtenir des données", // 168
-    "Valeur de pas AM\npar défaut", // 169
+    "Valeur de pas LW/MW\npar défaut", // 169
     "Mandarine", // 170
     "Océan", // 171
     "Indigo", // 172
     "Options de batterie", // 173
     "Montrer la tension", // 174
     "Montrer le pourcentage", // 175
-    "Mise en mémoire tampon RT", // 176
+    "Afficher RT brut", // 176
     "Paramètres principaux", // 177
     "Paramètres audio", // 178
     "Paramètres d'affichage", // 179
@@ -3472,8 +3526,8 @@ static const char* const myLanguage[23][352] PROGMEM = {
     "Plage", // 279
     "Complet", // 280
     "Temps d'attente\nuniquement sur le signal", // 281
-    "Appuyez sur le coin\nindiqué pour ", // 282
-    "calibrer l'écran tactile", // 283
+    "Appuyez sur le coin\nindiqué", // 282
+    "Pour calibrer l'écran tactile", // 283
     "Pressez BW pour\narrêter le scanner DX", // 284
     "Sélectionner la bande passante", // 285
     "Votre journal de bord", // 286
@@ -3541,7 +3595,13 @@ static const char* const myLanguage[23][352] PROGMEM = {
     "Relâchez toutes\nles commandes", // 348
     "Pleine échelle", // 349
     "ARS display", // 350
-    "Allumé + morse" // 351
+    "Allumé + morse", // 351
+    "Télécharger la grille EiBi", // 352
+    "Téléchargement", // 353
+    "Échec du téléchargement", // 354
+    "Squelch PI", // 355
+    "Commutation EON TA", // 356
+    "Fixe" // 357
   },
 
   { "Български", // Bulgarian
@@ -3713,14 +3773,14 @@ static const char* const myLanguage[23][352] PROGMEM = {
     "Идентификатор", // 166
     "Покупка", // 167
     "Получаване на данни", // 168
-    "Стъпка за AM", // 169
+    "Стъпка за LW/MW", // 169
     "Мандарина", // 170
     "Океан", // 171
     "Индиго", // 172
     "Напрежение", // 173
     "Процент", // 174
     "Показване на процент", // 175
-    "Буфериране на RT", // 176
+    "Покажи суров RT", // 176
     "Основни настройки", // 177
     "Аудио настройки", // 178
     "Настройки на дисплея", // 179
@@ -3895,7 +3955,13 @@ static const char* const myLanguage[23][352] PROGMEM = {
     "Отпуснете всички\nбутони", // 348
     "Пълно отклонение", // 349
     "ARS display", // 350
-    "Включв. + морз" // 351
+    "Включв. + морз", // 351
+    "Изтегли график EiBi", // 352
+    "Изтегляне", // 353
+    "Неуспешно изтегляне", // 354
+    "PI сквич", // 355
+    "EON TA превключване", // 356
+    "Фиксирано" // 357
   },
 
   { "Русский", // Russian
@@ -3938,7 +4004,7 @@ static const char* const myLanguage[23][352] PROGMEM = {
     "FM AGC", // 37
     "Уровень ошибок RDS", // 38
     "Язык меню", // 39
-    "Язык меню: ", // 40
+    "Язык меню", // 40
     "PI locked CT sync", // 41
     "Ошибка! Нет RDS!", // 42
     "FM Soft Mute", // 43
@@ -4005,7 +4071,7 @@ static const char* const myLanguage[23][352] PROGMEM = {
     "КВ", // 104
     "FM", // 105
     "УКВ", // 106
-    "Настройка при погашенном экране: ", // 107
+    "Настройка при погашенном экране", // 107
     "Выбор модели", // 108
     "Стандартный", // 109
     "Портативный", // 110
@@ -4067,14 +4133,14 @@ static const char* const myLanguage[23][352] PROGMEM = {
     "Идентификатор", // 166
     "Покупка", // 167
     "Получить данные", // 168
-    "Шаг по умолчанию на СВ", // 169
+    "Шаг по умолчанию на ДВ/СВ", // 169
     "Tangerine", // 170
     "Ocean", // 171
     "Indigo", // 172
     "Индикатор батареи", // 173
     "Вольтаж", // 174
     "Процент заряда", // 175
-    "Буфер RT", // 176
+    "Показать сырой RT", // 176
     "Основные настройки", // 177
     "Звуковые настройки", // 178
     "Настройки отображения", // 179
@@ -4249,7 +4315,13 @@ static const char* const myLanguage[23][352] PROGMEM = {
     "Отпустите все\nорганы управления", // 348
     "Полная шкала", // 349
     "ARS display", // 350
-    "Вкл. + морзе" // 351
+    "Вкл. + морзе", // 351
+    "Загрузить расписание EiBi", // 352
+    "Загрузка", // 353
+    "Ошибка загрузки", // 354
+    "PI шумодав", // 355
+    "Переключение EON TA", // 356
+    "Фикс." // 357
   },
 
   { "Українська", // Ukranian
@@ -4421,14 +4493,14 @@ static const char* const myLanguage[23][352] PROGMEM = {
     "Ідентифікатор", // 166
     "Покупка", // 167
     "Отримання даних", // 168
-    "Крок СХ за\nзамовчуванням", // 169
+    "Крок ДХ/СХ за\nзамовчуванням", // 169
     "Помаранчевий", // 170
     "Хвиля", // 171
     "Пурпуровий", // 172
     "Налаштування показу\nакумулятора", // 173
     "Напруга", // 174
     "Відсоток", // 175
-    "Буферизація RT", // 176
+    "Показати сирий RT", // 176
     "Основні налаштування", // 177
     "Налаштування аудіо", // 178
     "Налаштування екрану", // 179
@@ -4603,7 +4675,13 @@ static const char* const myLanguage[23][352] PROGMEM = {
     "Відпустіть усі\nоргани керування", // 348
     "Повна шкала", // 349
     "ARS display", // 350
-    "Увімк. + морзе" // 351
+    "Увімк. + морзе", // 351
+    "Завантажити розклад EiBi", // 352
+    "Завантаження", // 353
+    "Помилка завантаження", // 354
+    "PI затихання", // 355
+    "Перемикання EON TA", // 356
+    "Фіксований" // 357
   },
 
   { "Italiano", // Italian
@@ -4775,14 +4853,14 @@ static const char* const myLanguage[23][352] PROGMEM = {
     "Identificatore", // 166
     "Acquisto", // 167
     "Ottenere dati", // 168
-    "Passo MW predefinito", // 169
+    "Passo LW/MW predefinito", // 169
     "Tangerine", // 170
     "Ocean", // 171
     "Indigo", // 172
     "Opzioni batteria", // 173
     "Mostra tensione", // 174
     "Mostra percentuale", // 175
-    "Buffering RT", // 176
+    "Mostra RT grezzo", // 176
     "Impostazioni principali", // 177
     "Impostazioni audio", // 178
     "Impostazioni display", // 179
@@ -4957,7 +5035,13 @@ static const char* const myLanguage[23][352] PROGMEM = {
     "Rilasciare tutti\ni comandi", // 348
     "Fondo scala", // 349
     "ARS display", // 350
-    "On + morse" // 351
+    "On + morse", // 351
+    "Scarica palinsesto EiBi", // 352
+    "Download", // 353
+    "Download fallito", // 354
+    "Squelch PI", // 355
+    "Commutazione EON TA", // 356
+    "Fisso" // 357
   },
 
   { "Simplified Chinese", // Simplified Chinese
@@ -5129,14 +5213,14 @@ static const char* const myLanguage[23][352] PROGMEM = {
     "Identifier", // 166
     "Purchase", // 167
     "获取数据", // 168
-    "中波默认步进", // 169
+    "长波/中波默认步进", // 169
     "橘红", // 170
     "海蓝", // 171
     "靛青", // 172
     "显示电池", // 173
     "电压值", // 174
     "电池百分比", // 175
-    "RT 缓存", // 176
+    "显示原始RT", // 176
     "主要设置", // 177
     "音频设置", // 178
     "显示设置", // 179
@@ -5311,7 +5395,13 @@ static const char* const myLanguage[23][352] PROGMEM = {
     "松开所有\n按键及触摸屏", // 348
     "满刻度", // 349
     "ARS display", // 350
-    "打开 + 莫尔斯" // 351
+    "打开 + 莫尔斯", // 351
+    "下载 EiBi 时间表", // 352
+    "下载中", // 353
+    "下载失败", // 354
+    "PI 静噪", // 355
+    "EON TA 切换", // 356
+    "固定" // 357
   },
 
   { "Norsk", // Norwegian
@@ -5483,14 +5573,14 @@ static const char* const myLanguage[23][352] PROGMEM = {
     "Identifikator", // 166
     "Kjøp", // 167
     "Få data", // 168
-    "MW standard\ntrinnstørrelse", // 169
+    "LW/MW standard\ntrinnstørrelse", // 169
     "Tangerine", // 170
     "Ocean", // 171
     "Indigo", // 172
     "Batterialternativer", // 173
     "Vis spenning", // 174
     "Vis prosent", // 175
-    "RT buffring", // 176
+    "Vis rå RT", // 176
     "Hovedinnstillinger", // 177
     "Lydinnstillinger", // 178
     "Skjerminnstillinger", // 179
@@ -5665,7 +5755,13 @@ static const char* const myLanguage[23][352] PROGMEM = {
     "Slipp alle\nkontroller", // 348
     "Fullt utslag", // 349
     "ARS display", // 350
-    "På + morse" // 351
+    "På + morse", // 351
+    "Last ned EiBi-sendeplan", // 352
+    "Laster ned", // 353
+    "Nedlasting mislyktes", // 354
+    "PI squelch", // 355
+    "EON TA-bytte", // 356
+    "Fast" // 357
   },
 
   { "Español", // Spanish
@@ -5837,14 +5933,14 @@ static const char* const myLanguage[23][352] PROGMEM = {
     "Identificador", // 166
     "Compra", // 167
     "Obtener datos", // 168
-    "Paso\npredeterminado AM", // 169
+    "Paso\npredeterminado LW/MW", // 169
     "Mandarina", // 170
     "Océano", // 171
     "Índigo", // 172
     "Opciones de batería", // 173
     "Mostrar voltaje", // 174
     "Mostrar porcentaje", // 175
-    "Buffer RT", // 176
+    "Mostrar RT bruto", // 176
     "Ajustes principales", // 177
     "Ajustes de audio", // 178
     "Ajustes de pantalla", // 179
@@ -6019,7 +6115,13 @@ static const char* const myLanguage[23][352] PROGMEM = {
     "Suelte todos\nlos controles", // 348
     "Escala completa", // 349
     "ARS display", // 350
-    "Encendido + morse" // 351
+    "Encendido + morse", // 351
+    "Descargar horario EiBi", // 352
+    "Descargando", // 353
+    "Descarga fallida", // 354
+    "Squelch PI", // 355
+    "Conmutación EON TA", // 356
+    "Fijo" // 357
   },
 
   { "Português", // Portuguese
@@ -6191,14 +6293,14 @@ static const char* const myLanguage[23][352] PROGMEM = {
     "Identificador", // 166
     "Compra", // 167
     "Obter dados", // 168
-    "Tamanho padrão\nda etapa AM", // 169
+    "Tamanho padrão\nda etapa LW/MW", // 169
     "Tangerina", // 170
     "Oceano", // 171
     "Índigo", // 172
     "Opções de bateria", // 173
     "Mostrar voltagem", // 174
     "Mostrar porcentagem", // 175
-    "Buffering RT", // 176
+    "Mostrar RT bruto", // 176
     "Configurações principais", // 177
     "Configurações de áudio", // 178
     "Configurações de exibição", // 179
@@ -6373,7 +6475,13 @@ static const char* const myLanguage[23][352] PROGMEM = {
     "Solte todos\nos controlos", // 348
     "Escala completa", // 349
     "ARS display", // 350
-    "Ligado + morse" // 351
+    "Ligado + morse", // 351
+    "Baixar horário EiBi", // 352
+    "Baixando", // 353
+    "Falha no download", // 354
+    "Squelch PI", // 355
+    "Comutação EON TA", // 356
+    "Fixo" // 357
   },
 
   { "Srpski", // Serbian
@@ -6545,14 +6653,14 @@ static const char* const myLanguage[23][352] PROGMEM = {
     "Identifikator", // 166
     "Kupovina", // 167
     "Preuzmi podatke", // 168
-    "MW podrazumevani\nkorak", // 169
+    "LW/MW podrazumevani\nkorak", // 169
     "Tangerine", // 170
     "Okean", // 171
     "Indigo", // 172
     "Opcije baterije", // 173
     "Prikazivanje napona", // 174
     "Prikazivanje procenta", // 175
-    "RT keširanje", // 176
+    "Prikaži sirovi RT", // 176
     "Glavna podešavanja", // 177
     "Audio podešavanja", // 178
     "Podešavanja ekrana", // 179
@@ -6727,7 +6835,13 @@ static const char* const myLanguage[23][352] PROGMEM = {
     "Otpustite sve\nkontrole", // 348
     "Pun otklon", // 349
     "ARS display", // 350
-    "Uključeno + morse" // 351
+    "Uključeno + morse", // 351
+    "Preuzmi EiBi raspored", // 352
+    "Preuzimanje", // 353
+    "Preuzimanje neuspelo", // 354
+    "PI squelch", // 355
+    "EON TA prebacivanje", // 356
+    "Fiksno" // 357
   },
 
   { "Suomi", // Finnish
@@ -6899,14 +7013,14 @@ static const char* const myLanguage[23][352] PROGMEM = {
     "Tunniste", // 166
     "Osto", // 167
     "Hanki data", // 168
-    "MW oletusarvoiset askelvälit", // 169
+    "LW/MW oletusarvoiset askelvälit", // 169
     "Mandariini", // 170
     "Meri", // 171
     "Indigo", // 172
     "Akkumääritykset", // 173
     "Näytä jännite", // 174
     "Näytä prosentti", // 175
-    "RT pusku", // 176
+    "Näytä raaka RT", // 176
     "Pään asetukset", // 177
     "Ääniasetukset", // 178
     "Näyttöasetukset", // 179
@@ -7081,7 +7195,13 @@ static const char* const myLanguage[23][352] PROGMEM = {
     "Vapauta kaikki\nohjaimet", // 348
     "Täysi asteikko", // 349
     "ARS display", // 350
-    "Päällä + morse" // 351
+    "Päällä + morse", // 351
+    "Lataa EiBi-aikataulu", // 352
+    "Ladataan", // 353
+    "Lataus epäonnistui", // 354
+    "PI squelch", // 355
+    "EON TA -vaihto", // 356
+    "Kiinteä" // 357
   },
 
   { "Dansk", // Danish
@@ -7253,14 +7373,14 @@ static const char* const myLanguage[23][352] PROGMEM = {
     "Identifikator", // 166
     "Køb", // 167
     "Hent data", // 168
-    "MW-standardtrin", // 169
+    "LW/MW-standardtrin", // 169
     "Tangerine", // 170
     "Hav", // 171
     "Indigo", // 172
     "Batteriindstillinger", // 173
     "Vis spænding", // 174
     "Vis procent", // 175
-    "RT-buffering", // 176
+    "Vis rå RT", // 176
     "Hovedindstillinger", // 177
     "Lydindstillinger", // 178
     "Skærmindstillinger", // 179
@@ -7435,7 +7555,13 @@ static const char* const myLanguage[23][352] PROGMEM = {
     "Slip alle\nbetjeningselementer", // 348
     "Fuldt udslag", // 349
     "ARS display", // 350
-    "Tændt + morse" // 351
+    "Tændt + morse", // 351
+    "Download EiBi-sendeplan", // 352
+    "Downloader", // 353
+    "Download mislykkedes", // 354
+    "PI squelch", // 355
+    "EON TA-skift", // 356
+    "Fast" // 357
   },
 
   { "Svenska", // Swedish
@@ -7607,14 +7733,14 @@ static const char* const myLanguage[23][352] PROGMEM = {
     "Identifikator", // 166
     "Köp", // 167
     "Få data", // 168
-    "MV standard\nsteglängd", // 169
+    "LV/MV standard\nsteglängd", // 169
     "Tangerine", // 170
     "Ocean", // 171
     "Indigo", // 172
     "Batterialternativ", // 173
     "Visa spänning", // 174
     "Visa procent", // 175
-    "RT buffring", // 176
+    "Visa rå RT", // 176
     "Huvudinställningar", // 177
     "Ljudinställningar", // 178
     "Skärminställningar", // 179
@@ -7789,7 +7915,13 @@ static const char* const myLanguage[23][352] PROGMEM = {
     "Släpp alla\nreglage", // 348
     "Fullt utslag", // 349
     "ARS display", // 350
-    "På + morse" // 351
+    "På + morse", // 351
+    "Hämta EiBi-schema", // 352
+    "Hämtar", // 353
+    "Hämtning misslyckades", // 354
+    "PI brusspärr", // 355
+    "EON TA-växling", // 356
+    "Fast" // 357
   },
 
   { "Gaeilge", // Irish
@@ -7961,14 +8093,14 @@ static const char* const myLanguage[23][352] PROGMEM = {
     "Aitheantóir", // 166
     "Ceannach", // 167
     "Faigh sonraí", // 168
-    "Céimréim réamhshocraithe MW", // 169
+    "Céimréim réamhshocraithe LW/MW", // 169
     "Oráisteach", // 170
     "Aigéan", // 171
     "Indigó", // 172
     "Roghanna ceallraí", // 173
     "Taispeáin voltas", // 174
     "Taispeáin céatadán", // 175
-    "Maolánú RT", // 176
+    "Taispeáin RT amh", // 176
     "Príomhshocruithe", // 177
     "Socruithe fuaime", // 178
     "Socruithe taispeána", // 179
@@ -8143,7 +8275,13 @@ static const char* const myLanguage[23][352] PROGMEM = {
     "Scaoil na rialtáin\ngo léir", // 348
     "Lánscála", // 349
     "ARS display", // 350
-    "Air + morse" // 351
+    "Air + morse", // 351
+    "Íoslódáil sceideal EiBi", // 352
+    "Á íoslódáil", // 353
+    "Theip ar an íoslódáil", // 354
+    "Scuailse PI", // 355
+    "Athrú EON TA", // 356
+    "Socraithe" // 357
   }
 };
 #endif
