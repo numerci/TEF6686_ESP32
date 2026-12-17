@@ -3,7 +3,7 @@
 
 // [number of languages][number of texts]
 
-static const char* const myLanguage[23][358] PROGMEM = {
+static const char* const myLanguage[23][384] PROGMEM = {
   { "English", // English
     "Rotary direction changed", // 1
     "Please release button", // 2
@@ -361,7 +361,9 @@ static const char* const myLanguage[23][358] PROGMEM = {
     "Download failed", // 354
     "PI squelch", // 355
     "EON TA switch", // 356
-    "Fixed" // 357
+    "Fixed", // 357
+    "Scanning spectrum", "Free", // 358-359
+    "Theme editor", "Save", "Reset", "Base", "New", "Edit", "Delete", "General", "Frequency", "Signal", "Indicators", "Primary", "Secondary", "Frame", "Inactive", "Background", "Active", "High", "Low", "Dropout", "Palette", "Discard", "Empty", "Name" // 360-383
   },
 
   { "Nederlands", // Dutch
@@ -721,7 +723,9 @@ static const char* const myLanguage[23][358] PROGMEM = {
     "Download mislukt", // 354
     "PI-squelch", // 355
     "EON TA-omschakeling", // 356
-    "Vast" // 357
+    "Vast", // 357
+    "Spectrum scannen", "Vrij", // 358-359
+    "Thema bewerken", "Opslaan", "Herstel", "Basis", "Nieuw", "Bewerken", "Verwijderen", "Algemeen", "Frequentie", "Signaal", "Indicatoren", "Primair", "Secundair", "Kader", "Inactief", "Achtergrond", "Actief", "Hoog", "Laag", "Uitval", "Palet", "Negeren", "Leeg", "Naam" // 360-383
   },
 
   { "Polski", // Polish
@@ -1081,7 +1085,9 @@ static const char* const myLanguage[23][358] PROGMEM = {
     "Błąd pobierania", // 354
     "Blokada PI", // 355
     "Przełączanie EON TA", // 356
-    "Stały" // 357
+    "Stały", // 357
+    "Skanowanie widma", "Wolne", // 358-359
+    "Edytor motywu", "Zapisz", "Resetuj", "Baza", "Nowy", "Edytuj", "Usuń", "Ogólne", "Częstotliwość", "Sygnał", "Wskaźniki", "Główny", "Dodatkowy", "Ramka", "Nieaktywny", "Tło", "Aktywny", "Wysoki", "Niski", "Zanik", "Paleta", "Odrzuć", "Puste", "Nazwa" // 360-383
   },
 
   { "Hrvatski", // Croatian
@@ -1441,7 +1447,9 @@ static const char* const myLanguage[23][358] PROGMEM = {
     "Preuzimanje neuspjelo", // 354
     "PI squelch", // 355
     "EON TA prebacivanje", // 356
-    "Fiksno" // 357
+    "Fiksno", // 357
+    "Skeniranje spektra", "Slobodno", // 358-359
+    "Uredi temu", "Spremi", "Vrati", "Osnova", "Nova", "Uredi", "Izbriši", "Opće", "Frekvencija", "Signal", "Pokazatelji", "Glavna", "Sporedna", "Okvir", "Neaktivno", "Pozadina", "Aktivno", "Visoko", "Nisko", "Gubitak", "Paleta", "Odbaci", "Prazno", "Naziv" // 360-383
   },
 
   { "Ελληνικά", // Greek
@@ -1726,8 +1734,8 @@ static const char* const myLanguage[23][358] PROGMEM = {
     "Εύρος", // 279
     "Πλήρης", // 280
     "Αναμονή μόνο σε\nυπάρξη σήματος", // 281
-    "Πιέστε την επισημασμένη\nγωνία για βαθμονόμηση", // 282
-    "της οθόνης αφής", // 283
+    "Πιέστε την επισημασμένη\nγωνία", // 282
+    "Βαθμονόμηση οθόνης αφής", // 283
     "Κρατήστε το BW για\nδιακοπή της DX σάρωσης", // 284
     "Επιλογή εύρους μπάντας", // 285
     "Το βιβλίο καταγραφών σας", // 286
@@ -1786,7 +1794,7 @@ static const char* const myLanguage[23][358] PROGMEM = {
     "Οπτικός κωδικοποιητής", // 339
     "Περιστροφή 180°", // 340
     "Αντιστροφή χρωμάτων", // 341
-    "Αναλογικό όργανο", // 342
+    "Αναλογικός μετρητής", // 342
     "Εργοστασιακή επαναφορά", // 343
     "Όχι", // 344
     "Ναι", // 345
@@ -1801,7 +1809,9 @@ static const char* const myLanguage[23][358] PROGMEM = {
     "Η λήψη απέτυχε", // 354
     "PI squelch", // 355
     "Εναλλαγή EON TA", // 356
-    "Σταθερό" // 357
+    "Σταθερό", // 357
+    "Σάρωση φάσματος", "Ελεύθερη", // 358-359
+    "Επεξεργασία θέματος", "Αποθήκευση", "Επαναφορά", "Βάση", "Δημιουργία", "Επεξεργασία", "Διαγραφή", "Γενικά", "Συχνότητα", "Σήμα", "Ενδείξεις", "Πρωτεύον", "Δευτερεύον", "Πλαίσιο", "Ανενεργό", "Φόντο", "Ενεργό", "Υψηλό", "Χαμηλό", "Απώλεια", "Παλέτα", "Απόρριψη", "Κενό", "Όνομα" // 360-383
   },
 
   { "Română", // Romanian
@@ -2161,7 +2171,9 @@ static const char* const myLanguage[23][358] PROGMEM = {
     "Descărcare eșuată", // 354
     "Squelch PI", // 355
     "Comutare EON TA", // 356
-    "Fix" // 357
+    "Fix", // 357
+    "Scanare spectru", "Liber", // 358-359
+    "Editor de teme", "Salvare", "Resetare", "Bază", "Nou", "Editare", "Ștergere", "General", "Frecvență", "Semnal", "Indicatori", "Principal", "Secundar", "Cadru", "Inactiv", "Fundal", "Activ", "Ridicat", "Scăzut", "Pierdere", "Paletă", "Renunță", "Liber", "Nume" // 360-383
   },
 
   { "Deutsch", // German
@@ -2521,7 +2533,9 @@ static const char* const myLanguage[23][358] PROGMEM = {
     "Download fehlgeschlagen", // 354
     "PI-Rauschsperre", // 355
     "EON TA-Umschaltung", // 356
-    "Fest" // 357
+    "Fest", // 357
+    "Spektrum scannen", "Frei", // 358-359
+    "Design bearbeiten", "Speichern", "Zurücksetzen", "Basis", "Neu", "Bearbeiten", "Löschen", "Allgemein", "Frequenz", "Signal", "Anzeigen", "Primär", "Sekundär", "Rahmen", "Inaktiv", "Hintergrund", "Aktiv", "Hoch", "Niedrig", "Ausfall", "Palette", "Verwerfen", "Leer", "Name" // 360-383
   },
 
   { "Čeština", // Czech
@@ -2881,7 +2895,9 @@ static const char* const myLanguage[23][358] PROGMEM = {
     "Stahování selhalo", // 354
     "PI squelch", // 355
     "Přepínání EON TA", // 356
-    "Pevná" // 357
+    "Pevná", // 357
+    "Skenování spektra", "Volné", // 358-359
+    "Editor motivu", "Uložit", "Obnovit", "Základ", "Nové", "Upravit", "Smazat", "Obecné", "Frekvence", "Signál", "Indikátory", "Hlavní", "Vedlejší", "Rám", "Neaktivní", "Pozadí", "Aktivní", "Vysoká", "Nízká", "Výpadek", "Paleta", "Zahodit", "Volné", "Název" // 360-383
   },
 
   { "Magyar", // Hungarian
@@ -3241,7 +3257,9 @@ static const char* const myLanguage[23][358] PROGMEM = {
     "Letöltés sikertelen", // 354
     "PI zajzár", // 355
     "EON TA átkapcsolás", // 356
-    "Rögzített" // 357
+    "Rögzített", // 357
+    "Spektrum pásztázása", "Szabad", // 358-359
+    "Témaszerkesztő", "Mentés", "Visszaállít", "Alap", "Új", "Szerkesztés", "Törlés", "Általános", "Frekvencia", "Jel", "Kijelzők", "Elsődleges", "Másodlagos", "Keret", "Inaktív", "Háttér", "Aktív", "Magas", "Alacsony", "Kimaradás", "Paletta", "Elvetés", "Üres", "Név" // 360-383
   },
 
   { "Français", // French
@@ -3601,7 +3619,9 @@ static const char* const myLanguage[23][358] PROGMEM = {
     "Échec du téléchargement", // 354
     "Squelch PI", // 355
     "Commutation EON TA", // 356
-    "Fixe" // 357
+    "Fixe", // 357
+    "Balayage du spectre", "Libre", // 358-359
+    "Éditeur de thème", "Enregistrer", "Réinitialiser", "Base", "Créer", "Modifier", "Supprimer", "Général", "Fréquence", "Signal", "Indicateurs", "Principal", "Secondaire", "Cadre", "Inactif", "Fond", "Actif", "Haut", "Bas", "Perte", "Palette", "Annuler", "Vide", "Nom" // 360-383
   },
 
   { "Български", // Bulgarian
@@ -3961,7 +3981,9 @@ static const char* const myLanguage[23][358] PROGMEM = {
     "Неуспешно изтегляне", // 354
     "PI сквич", // 355
     "EON TA превключване", // 356
-    "Фиксирано" // 357
+    "Фиксирано", // 357
+    "Сканиране на спектъра", "Свободно", // 358-359
+    "Редактор на тема", "Запази", "Нулирай", "Основа", "Нов", "Промяна", "Изтриване", "Общи", "Честота", "Сигнал", "Индикатори", "Основен", "Вторичен", "Рамка", "Неактивно", "Фон", "Активно", "Високо", "Ниско", "Загуба", "Палитра", "Отказ", "Празно", "Име" // 360-383
   },
 
   { "Русский", // Russian
@@ -4321,7 +4343,9 @@ static const char* const myLanguage[23][358] PROGMEM = {
     "Ошибка загрузки", // 354
     "PI шумодав", // 355
     "Переключение EON TA", // 356
-    "Фикс." // 357
+    "Фикс.", // 357
+    "Обзор спектра", "Свободно", // 358-359
+    "Редактор темы", "Сохранить", "Сброс", "Основа", "Создать", "Изменить", "Удалить", "Общие", "Частота", "Сигнал", "Индикаторы", "Основной", "Вторичный", "Рамка", "Неактивный", "Фон", "Активный", "Высокий", "Низкий", "Потеря", "Палитра", "Отменить", "Пусто", "Имя" // 360-383
   },
 
   { "Українська", // Ukranian
@@ -4681,7 +4705,9 @@ static const char* const myLanguage[23][358] PROGMEM = {
     "Помилка завантаження", // 354
     "PI затихання", // 355
     "Перемикання EON TA", // 356
-    "Фіксований" // 357
+    "Фіксований", // 357
+    "Огляд спектра", "Вільно", // 358-359
+    "Редактор теми", "Зберегти", "Скинути", "Основа", "Створити", "Змінити", "Видалити", "Загальні", "Частота", "Сигнал", "Індикатори", "Основний", "Додатковий", "Рамка", "Неактивний", "Тло", "Активний", "Високий", "Низький", "Втрата", "Палітра", "Відкинути", "Вільно", "Назва" // 360-383
   },
 
   { "Italiano", // Italian
@@ -5041,7 +5067,9 @@ static const char* const myLanguage[23][358] PROGMEM = {
     "Download fallito", // 354
     "Squelch PI", // 355
     "Commutazione EON TA", // 356
-    "Fisso" // 357
+    "Fisso", // 357
+    "Scansione spettro", "Libera", // 358-359
+    "Editor tema", "Salva", "Ripristina", "Base", "Crea", "Modifica", "Elimina", "Generale", "Frequenza", "Segnale", "Indicatori", "Principale", "Secondario", "Cornice", "Inattivo", "Sfondo", "Attivo", "Alto", "Basso", "Perdita", "Tavolozza", "Scarta", "Vuoto", "Nome" // 360-383
   },
 
   { "Simplified Chinese", // Simplified Chinese
@@ -5401,7 +5429,9 @@ static const char* const myLanguage[23][358] PROGMEM = {
     "下载失败", // 354
     "PI 静噪", // 355
     "EON TA 切换", // 356
-    "固定" // 357
+    "固定", // 357
+    "扫描频谱", "自由", // 358-359
+    "主题编辑", "保存", "重置", "原始", "新增", "编辑", "删除", "通用", "频率", "信号", "指示器", "主色", "次色", "边线", "未选中", "底色", "选中", "高", "低", "失落", "调色", "取消", "空", "名称" // 360-383
   },
 
   { "Norsk", // Norwegian
@@ -5761,7 +5791,9 @@ static const char* const myLanguage[23][358] PROGMEM = {
     "Nedlasting mislyktes", // 354
     "PI squelch", // 355
     "EON TA-bytte", // 356
-    "Fast" // 357
+    "Fast", // 357
+    "Skanner spektrum", "Fri", // 358-359
+    "Rediger tema", "Lagre", "Nullstill", "Base", "Ny", "Rediger", "Slett", "Generelt", "Frekvens", "Signal", "Indikatorer", "Primær", "Sekundær", "Ramme", "Inaktiv", "Bakgrunn", "Aktiv", "Høy", "Lav", "Bortfall", "Palett", "Forkast", "Tom", "Navn" // 360-383
   },
 
   { "Español", // Spanish
@@ -6121,7 +6153,9 @@ static const char* const myLanguage[23][358] PROGMEM = {
     "Descarga fallida", // 354
     "Squelch PI", // 355
     "Conmutación EON TA", // 356
-    "Fijo" // 357
+    "Fijo", // 357
+    "Barrido de espectro", "Libre", // 358-359
+    "Editor de temas", "Guardar", "Restablecer", "Base", "Crear", "Editar", "Eliminar", "General", "Frecuencia", "Señal", "Indicadores", "Principal", "Secundario", "Marco", "Inactivo", "Fondo", "Activo", "Alto", "Bajo", "Pérdida", "Paleta", "Descartar", "Vacío", "Nombre" // 360-383
   },
 
   { "Português", // Portuguese
@@ -6481,7 +6515,9 @@ static const char* const myLanguage[23][358] PROGMEM = {
     "Falha no download", // 354
     "Squelch PI", // 355
     "Comutação EON TA", // 356
-    "Fixo" // 357
+    "Fixo", // 357
+    "Varrimento do espectro", "Livre", // 358-359
+    "Editar tema", "Guardar", "Repor", "Base", "Criar", "Editar", "Eliminar", "Geral", "Frequência", "Sinal", "Indicadores", "Principal", "Secundário", "Moldura", "Inativo", "Fundo", "Ativo", "Alto", "Baixo", "Perda", "Paleta", "Descartar", "Vazio", "Nome" // 360-383
   },
 
   { "Srpski", // Serbian
@@ -6841,7 +6877,9 @@ static const char* const myLanguage[23][358] PROGMEM = {
     "Preuzimanje neuspelo", // 354
     "PI squelch", // 355
     "EON TA prebacivanje", // 356
-    "Fiksno" // 357
+    "Fiksno", // 357
+    "Skeniranje spektra", "Slobodno", // 358-359
+    "Uredi temu", "Sačuvaj", "Vrati", "Osnova", "Nova", "Uredi", "Obriši", "Opšte", "Frekvencija", "Signal", "Indikatori", "Glavna", "Sporedna", "Okvir", "Neaktivno", "Pozadina", "Aktivno", "Visoko", "Nisko", "Gubitak", "Paleta", "Odbaci", "Prazno", "Naziv" // 360-383
   },
 
   { "Suomi", // Finnish
@@ -7201,7 +7239,9 @@ static const char* const myLanguage[23][358] PROGMEM = {
     "Lataus epäonnistui", // 354
     "PI squelch", // 355
     "EON TA -vaihto", // 356
-    "Kiinteä" // 357
+    "Kiinteä", // 357
+    "Spektrin haku", "Vapaa", // 358-359
+    "Teemaeditori", "Tallenna", "Palauta", "Pohja", "Uusi", "Muokkaa", "Poista", "Yleiset", "Taajuus", "Signaali", "Ilmaisimet", "Pääväri", "Toissijainen", "Kehys", "Ei käytössä", "Tausta", "Aktiivinen", "Korkea", "Matala", "Katkos", "Paletti", "Hylkää", "Tyhjä", "Nimi" // 360-383
   },
 
   { "Dansk", // Danish
@@ -7561,7 +7601,9 @@ static const char* const myLanguage[23][358] PROGMEM = {
     "Download mislykkedes", // 354
     "PI squelch", // 355
     "EON TA-skift", // 356
-    "Fast" // 357
+    "Fast", // 357
+    "Scanner spektrum", "Fri", // 358-359
+    "Rediger tema", "Gem", "Nulstil", "Basis", "Ny", "Rediger", "Slet", "Generelt", "Frekvens", "Signal", "Indikatorer", "Primær", "Sekundær", "Ramme", "Inaktiv", "Baggrund", "Aktiv", "Høj", "Lav", "Udfald", "Palet", "Kassér", "Tom", "Navn" // 360-383
   },
 
   { "Svenska", // Swedish
@@ -7921,7 +7963,9 @@ static const char* const myLanguage[23][358] PROGMEM = {
     "Hämtning misslyckades", // 354
     "PI brusspärr", // 355
     "EON TA-växling", // 356
-    "Fast" // 357
+    "Fast", // 357
+    "Skannar spektrum", "Fri", // 358-359
+    "Redigera tema", "Spara", "Återställ", "Bas", "Ny", "Redigera", "Ta bort", "Allmänt", "Frekvens", "Signal", "Indikatorer", "Primär", "Sekundär", "Ram", "Inaktiv", "Bakgrund", "Aktiv", "Hög", "Låg", "Bortfall", "Palett", "Förkasta", "Tom", "Namn" // 360-383
   },
 
   { "Gaeilge", // Irish
@@ -8281,7 +8325,9 @@ static const char* const myLanguage[23][358] PROGMEM = {
     "Theip ar an íoslódáil", // 354
     "Scuailse PI", // 355
     "Athrú EON TA", // 356
-    "Socraithe" // 357
+    "Socraithe", // 357
+    "Speictream á scanadh", "Saor", // 358-359
+    "Eagarthóir téama", "Sábháil", "Athshocraigh", "Bonn", "Nua", "Cuir in eagar", "Scrios", "Ginearálta", "Minicíocht", "Comhartha", "Táscairí", "Príomhúil", "Tánaisteach", "Fráma", "Neamhghníomhach", "Cúlra", "Gníomhach", "Ard", "Íseal", "Caillteanas", "Pailéad", "Cuir ar ceal", "Folamh", "Ainm" // 360-383
   }
 };
 #endif

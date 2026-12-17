@@ -1,4 +1,7 @@
 #include "gui.h"
+#include "spectrum.h"
+#include "theme_editor.h"
+#include "rds.h"
 #include "constants.h"
 #include "audiocues.h"
 #include "eibi.h"
@@ -30,7 +33,7 @@ extern mem presets[];
 bool setWiFiConnectParam = false;
 
 void doTheme() {  // Use this to put your own colors in: http://www.barth-dev.de/online/rgb565-color-picker/
-  switch (CurrentTheme) {
+  switch (ThemeBase()) {
     case 0:  // Default PE5PVB theme
       PrimaryColor = Yellow;
       PrimaryColorSmooth = YellowSmooth;
@@ -62,6 +65,8 @@ void doTheme() {  // Use this to put your own colors in: http://www.barth-dev.de
       BatteryValueColorSmooth = Black;
       WifiColorLow = PrimaryColor;
       WifiColorHigh = SecondaryColor;
+      RDSBarInsignificantColor = Green;
+      RDSBarSignificantColor = Red;
       break;
     case 1:  // Cyan theme
       PrimaryColor = Cyan;
@@ -94,6 +99,8 @@ void doTheme() {  // Use this to put your own colors in: http://www.barth-dev.de
       BatteryValueColorSmooth = TealSmooth;
       WifiColorLow = PrimaryColor;
       WifiColorHigh = SecondaryColor;
+      RDSBarInsignificantColor = Cyan;
+      RDSBarSignificantColor = Teal;
       break;
     case 2:  // Crimson theme
       PrimaryColor = Crimson;
@@ -126,6 +133,8 @@ void doTheme() {  // Use this to put your own colors in: http://www.barth-dev.de
       BatteryValueColorSmooth = WatermelonSmooth;
       WifiColorLow = PrimaryColor;
       WifiColorHigh = SecondaryColor;
+      RDSBarInsignificantColor = Crimson;
+      RDSBarSignificantColor = Coral;
       break;
     case 3:  // Monochrome theme
       PrimaryColor = White;
@@ -158,6 +167,8 @@ void doTheme() {  // Use this to put your own colors in: http://www.barth-dev.de
       BatteryValueColorSmooth = Black;
       WifiColorLow = PrimaryColor;
       WifiColorHigh = SecondaryColor;
+      RDSBarInsignificantColor = White;
+      RDSBarSignificantColor = Honeydew;
       break;
     case 4:  // Volcano theme
       PrimaryColor = Orange;
@@ -190,6 +201,8 @@ void doTheme() {  // Use this to put your own colors in: http://www.barth-dev.de
       BatteryValueColorSmooth = TangerineSmooth;
       WifiColorLow = PrimaryColor;
       WifiColorHigh = SecondaryColor;
+      RDSBarInsignificantColor = Orange;
+      RDSBarSignificantColor = Tangerine;
       break;
     case 5:  // Dendro theme
       PrimaryColor = Green;
@@ -222,6 +235,8 @@ void doTheme() {  // Use this to put your own colors in: http://www.barth-dev.de
       BatteryValueColorSmooth = CabbageSmooth;
       WifiColorLow = PrimaryColor;
       WifiColorHigh = SecondaryColor;
+      RDSBarInsignificantColor = Green;
+      RDSBarSignificantColor = Cabbage;
       break;
     case 6:  // Sakura theme
       PrimaryColor = Sakura;
@@ -254,6 +269,8 @@ void doTheme() {  // Use this to put your own colors in: http://www.barth-dev.de
       BatteryValueColorSmooth = CherrySmooth;
       WifiColorLow = PrimaryColor;
       WifiColorHigh = SecondaryColor;
+      RDSBarInsignificantColor = Sakura;
+      RDSBarSignificantColor = Cherry;
       break;
     case 7:  // Whiteout theme
       PrimaryColor = Black;
@@ -286,6 +303,8 @@ void doTheme() {  // Use this to put your own colors in: http://www.barth-dev.de
       BatteryValueColorSmooth = White;
       WifiColorLow = PrimaryColor;
       WifiColorHigh = SecondaryColor;
+      RDSBarInsignificantColor = Black;
+      RDSBarSignificantColor = Darkgrey;
       break;
     case 8:  // Tangerine theme
       PrimaryColor = Tangerine;
@@ -318,6 +337,8 @@ void doTheme() {  // Use this to put your own colors in: http://www.barth-dev.de
       BatteryValueColorSmooth = YolkSmooth;
       WifiColorLow = PrimaryColor;
       WifiColorHigh = SecondaryColor;
+      RDSBarInsignificantColor = Tangerine;
+      RDSBarSignificantColor = Yolk;
       break;
     case 9:  // Ocean theme
       PrimaryColor = Ocean;
@@ -350,6 +371,8 @@ void doTheme() {  // Use this to put your own colors in: http://www.barth-dev.de
       BatteryValueColorSmooth = DeepskySmooth;
       WifiColorLow = PrimaryColor;
       WifiColorHigh = SecondaryColor;
+      RDSBarInsignificantColor = Ocean;
+      RDSBarSignificantColor = Deepsky;
       break;
     case 10:  // Indigo theme
       PrimaryColor = Indigo;
@@ -382,6 +405,8 @@ void doTheme() {  // Use this to put your own colors in: http://www.barth-dev.de
       BatteryValueColorSmooth = VioletSmooth;
       WifiColorLow = PrimaryColor;
       WifiColorHigh = SecondaryColor;
+      RDSBarInsignificantColor = Indigo;
+      RDSBarSignificantColor = Violet;
       break;
 
     case 11:  // Mint
@@ -415,6 +440,8 @@ void doTheme() {  // Use this to put your own colors in: http://www.barth-dev.de
       BatteryValueColorSmooth = Black;
       WifiColorLow = PrimaryColor;
       WifiColorHigh = SecondaryColor;
+      RDSBarInsignificantColor = Cherry;
+      RDSBarSignificantColor = Crimson;
       break;
 
     case 12:  // GoldBrite
@@ -448,6 +475,8 @@ void doTheme() {  // Use this to put your own colors in: http://www.barth-dev.de
       BatteryValueColorSmooth = Black;
       WifiColorLow = PrimaryColor;
       WifiColorHigh = SecondaryColor;
+      RDSBarInsignificantColor = Yellow;
+      RDSBarSignificantColor = Skyblue;
       break;
 
     case 13:  // Bubblegum
@@ -481,6 +510,8 @@ void doTheme() {  // Use this to put your own colors in: http://www.barth-dev.de
       BatteryValueColorSmooth = CyanDarkSmooth;
       WifiColorLow = Turquoise;
       WifiColorHigh = Pink;
+      RDSBarInsignificantColor = Cyan;
+      RDSBarSignificantColor = Cherry;
       break;
     case 14:  // Aurora
       PrimaryColor = Teal;
@@ -513,6 +544,8 @@ void doTheme() {  // Use this to put your own colors in: http://www.barth-dev.de
       BatteryValueColorSmooth = PrimaryColorSmooth;
       WifiColorLow = PrimaryColor;
       WifiColorHigh = SecondaryColor;
+      RDSBarInsignificantColor = Teal;
+      RDSBarSignificantColor = Purple;
       break;
     case 15:  // Ember
       PrimaryColor = Coral;
@@ -545,6 +578,8 @@ void doTheme() {  // Use this to put your own colors in: http://www.barth-dev.de
       BatteryValueColorSmooth = PrimaryColorSmooth;
       WifiColorLow = PrimaryColor;
       WifiColorHigh = SecondaryColor;
+      RDSBarInsignificantColor = Coral;
+      RDSBarSignificantColor = Skyblue;
       break;
     case 16:  // Glacier
       PrimaryColor = Skyblue;
@@ -577,8 +612,11 @@ void doTheme() {  // Use this to put your own colors in: http://www.barth-dev.de
       BatteryValueColorSmooth = PrimaryColorSmooth;
       WifiColorLow = PrimaryColor;
       WifiColorHigh = SecondaryColor;
+      RDSBarInsignificantColor = Skyblue;
+      RDSBarSignificantColor = Teal;
       break;
   }
+  ThemeApply();                                                                                 // A custom theme puts its own colours in
 }
 
 void BuildRDSStatScreen() {
@@ -635,6 +673,8 @@ void BuildRDSStatScreen() {
         tftPrint(ALEFT, groups[g][1], xcol[col], rowY[row * 2 + 1], ActiveColor, ActiveColorSmooth, 16); // B
       }
     }
+
+    StatCursorDraw();                                                                           // The selected group stays selected
 
     // --- Draw 0.0 % in four columns ---
     const uint16_t pctX[4] = {70, 150, 230, 310};
@@ -740,18 +780,35 @@ void BuildAFScreen() {
 
 }
 
-void ShowOneLine(byte position, byte item, bool selected) {
-  switch (CurrentTheme) {
+void MenuPageBackground() {
+  switch (ThemeBase()) {
+    case 7: tft.pushImage (0, 0, 320, 240, configurationbackground_wo); break;
+    default: tft.pushImage (0, 0, 320, 240, configurationbackground); break;
+  }
+}
+
+void MenuLineBackground(byte position, bool selected) {
+  switch (ThemeBase()) {
     case 7: FullLineSprite.pushImage (-8, -(position + 2), 320, 240, configurationbackground_wo); break;
     default: FullLineSprite.pushImage (-8, -(position + 2), 320, 240, configurationbackground); break;
   }
 
   if (selected) {
-    switch (CurrentTheme) {
+    switch (ThemeBase()) {
       case 7: FullLineSprite.pushImage(0, 0, 304, 19, selector_wo); break;
       default: FullLineSprite.pushImage(0, 0, 304, 19, selector); break;
     }
   }
+}
+
+// Label of the "Show long PS" option: Off, On, or the long PS together with the PS (discussion #993)
+static const char* LongPSLabel() {
+  if (showlongps == 2) return "PS + LPS";
+  return showlongps ? textUI(31) : textUI(30);
+}
+
+void ShowOneLine(byte position, byte item, bool selected) {
+  MenuLineBackground(position, selected);
 
   int setupLabel = SetupMenuLabel(menupage, item);
   if (setupLabel) {
@@ -1703,7 +1760,7 @@ void ShowOneLine(byte position, byte item, bool selected) {
 
           FullLineSprite.setTextDatum(TR_DATUM);
           FullLineSprite.setTextColor(PrimaryColor, PrimaryColorSmooth, false);
-          FullLineSprite.drawString(Theme[CurrentTheme], 298, 2);
+          FullLineSprite.drawString(ThemeName(CurrentTheme), 298, 2);
           break;
 
         case RDSSETTINGS:
@@ -1799,13 +1856,23 @@ void ShowOneLine(byte position, byte item, bool selected) {
           FullLineSprite.drawString(EibiSeason(), 298, 2);
           break;
 
+        case DISPLAYSETTINGS:
+          FullLineSprite.setTextDatum(TL_DATUM);
+          FullLineSprite.setTextColor(ActiveColor, ActiveColorSmooth, false);
+          FullLineSprite.drawString(removeNewline(textUI(85)), 6, 2);
+
+          FullLineSprite.setTextDatum(TR_DATUM);
+          FullLineSprite.setTextColor(PrimaryColor, PrimaryColorSmooth, false);
+          FullLineSprite.drawString(FreqFont[freqfont], 298, 2);
+          break;
+
         case RDSSETTINGS:
           FullLineSprite.setTextDatum(TL_DATUM);
           FullLineSprite.setTextColor(ActiveColor, ActiveColorSmooth, false);
           FullLineSprite.drawString(removeNewline(textUI(263)), 6, 2);
           FullLineSprite.setTextDatum(TR_DATUM);
           FullLineSprite.setTextColor(PrimaryColor, PrimaryColorSmooth, false);
-          FullLineSprite.drawString((showlongps ? textUI(31) : textUI(30)), 298, 2);
+          FullLineSprite.drawString(LongPSLabel(), 298, 2);
           break;
 
         case FMSETTINGS:
@@ -1844,11 +1911,15 @@ void ShowOneLine(byte position, byte item, bool selected) {
   FullLineSprite.pushSprite(8, 2 + position);
 }
 
-void ShowOneButton(byte position, byte item, bool selected) {
-  switch (CurrentTheme) {
+void MenuButtonBackground() {
+  switch (ThemeBase()) {
     case 7: PSSprite.pushImage (0, 0, 150, 32, touchselback_wo); break;
     default: PSSprite.pushImage (0, 0, 150, 32, touchselback); break;
   }
+}
+
+void ShowOneButton(byte position, byte item, bool selected) {
+  MenuButtonBackground();
 
   int setupLabel = SetupMenuLabel(menupage, item);
   if (setupLabel) {
@@ -2813,7 +2884,7 @@ void ShowOneButton(byte position, byte item, bool selected) {
           PSSprite.drawString(shortLine(removeNewline(textUI(77))), 75, 1);
 
           PSSprite.setTextColor(PrimaryColor, PrimaryColorSmooth, false);
-          PSSprite.drawString(Theme[CurrentTheme], 75, 15);
+          PSSprite.drawString(ThemeName(CurrentTheme), 75, 15);
           break;
 
         case RDSSETTINGS:
@@ -2906,13 +2977,22 @@ void ShowOneButton(byte position, byte item, bool selected) {
           PSSprite.drawString(EibiSeason(), 73, 15);
           break;
 
+        case DISPLAYSETTINGS:
+          PSSprite.setTextDatum(TC_DATUM);
+          PSSprite.setTextColor(ActiveColor, ActiveColorSmooth, false);
+          PSSprite.drawString(shortLine(removeNewline(textUI(85))), 75, 1);
+
+          PSSprite.setTextColor(PrimaryColor, PrimaryColorSmooth, false);
+          PSSprite.drawString(FreqFont[freqfont], 75, 15);
+          break;
+
         case RDSSETTINGS:
           PSSprite.setTextDatum(TC_DATUM);
           PSSprite.setTextColor(ActiveColor, ActiveColorSmooth, false);
           PSSprite.drawString(shortLine(removeNewline(textUI(263))), 75, 1);
 
           PSSprite.setTextColor(PrimaryColor, PrimaryColorSmooth, false);
-          PSSprite.drawString((showlongps ? textUI(31) : textUI(30)), 75, 15);
+          PSSprite.drawString(LongPSLabel(), 75, 15);
           break;
 
         case FMSETTINGS:
@@ -2966,7 +3046,7 @@ void ShowOneButton(byte position, byte item, bool selected) {
 
 void BuildBWSelector() {
   BWsettemp = (band < BAND_GAP && BWset == 0) ? 17 : BWset;  // Auto has cursor position 17
-  switch (CurrentTheme) {
+  switch (ThemeBase()) {
     case 7: tft.pushImage (0, 0, 320, 240, configurationbackground_wo); break;
     default: tft.pushImage (0, 0, 320, 240, configurationbackground); break;
   }
@@ -2989,7 +3069,7 @@ void showBWSelector() {
 }
 
 void BuildFreqKeypad() {
-  switch (CurrentTheme) {
+  switch (ThemeBase()) {
     case 7: tft.pushImage(0, 0, 320, 240, configurationbackground_wo); break;
     default: tft.pushImage(0, 0, 320, 240, configurationbackground); break;
   }
@@ -3029,7 +3109,7 @@ static void drawFreqInputKey(byte key) {
   tft.fillRect(bounds.x, bounds.y, bounds.w, bounds.h, BackgroundColor);
   tft.drawRect(bounds.x, bounds.y, bounds.w, bounds.h,
                freqKeyFocus == key + 5 ? PrimaryColor : GreyoutColor);
-  tft.pushImage(x, y, 70, 30, CurrentTheme == 7 ? bwselector_wo : bwselector);
+  tft.pushImage(x, y, 70, 30, ThemeBase() == 7 ? bwselector_wo : bwselector);
   if (key == 14) {
     // Draw <- on one centerline; font glyph baselines differ between languages.
     tft.fillRect(x + 25, y + 14, 23, 2, ActiveColor);
@@ -3077,7 +3157,7 @@ void showFreqKeypad() {
 }
 
 void BuildFreqBandPicker() {
-  switch (CurrentTheme) {
+  switch (ThemeBase()) {
     case 7: tft.pushImage (0, 0, 320, 240, configurationbackground_wo); break;
     default: tft.pushImage (0, 0, 320, 240, configurationbackground); break;
   }
@@ -3127,15 +3207,14 @@ void showFreqBandPicker() {
   tftPrint(ACENTER, textUI(184), 160, FREQPICKER_HINT_Y, SecondaryColor, SecondaryColorSmooth, 16);
 }
 
+static byte DeviceItemCount();
+
 void BuildMenu() {
-  items[SCREENSETTINGS] = hardwaremodel == PORTABLE_TOUCH_ILI9341 ? 4 : 3;  // touch calibration only with touch
+  items[DEVICESETTINGS] = DeviceItemCount();                                                   // Touch rows only on a touch model, SPI speed only where supported
   advancedRDS = false;
   BWtune = false;
 
-  switch (CurrentTheme) {
-    case 7: tft.pushImage (0, 0, 320, 240, configurationbackground_wo); break;
-    default: tft.pushImage (0, 0, 320, 240, configurationbackground); break;
-  }
+  MenuPageBackground();
 
   if (!submenu) {
     tftPrint(ACENTER, textUI(32), 160, 6, PrimaryColor, PrimaryColorSmooth, 16);
@@ -3154,7 +3233,7 @@ void BuildMenu() {
   if (hardwaremodel == PORTABLE_TOUCH_ILI9341) {
     tft.fillRoundRect(4, 4, 15, 20, 3, FrameColor);
     tft.drawRoundRect(4, 4, 15, 20, 3, ActiveColor);
-    tft.fillTriangle(12, 8, 8, 14, 12, 20, (CurrentTheme == 7 ? White : ActiveColor));
+    tft.fillTriangle(12, 8, 8, 14, 12, 20, (ThemeBase() == 7 ? White : ActiveColor));
 
     if (items[menupage] > 0) ShowOneButton(ITEM1, 0, false);
     if (items[menupage] > 1) ShowOneButton(ITEM2, 1, false);
@@ -3450,12 +3529,12 @@ static bool clearconfirm;                                // yes / no selection o
 static bool cleardone;                                   // clear result is on screen, next press closes the popup
 
 static void ClearPopupRedraw(int title) {                // fresh popup for the result of a clear action
-  switch (CurrentTheme) {
+  switch (ThemeBase()) {
     case 7: tft.pushImage(13, 30, 292, 170, popupbackground_wo); break;
     default: tft.pushImage(13, 30, 292, 170, popupbackground); break;
   }
   Infoboxprint(textUI(title));
-  switch (CurrentTheme) {
+  switch (ThemeBase()) {
     case 7: OneBigLineSprite.pushImage(-11, -88, 292, 170, popupbackground_wo); break;
     default: OneBigLineSprite.pushImage(-11, -88, 292, 170, popupbackground); break;
   }
@@ -3467,7 +3546,7 @@ static void ClearPopupOK(int x, int y) {                 // OK button on the tou
   if (hardwaremodel != PORTABLE_TOUCH_ILI9341) return;
   tft.fillRoundRect(x, y, 60, 40, 6, FrameColor);
   tft.drawRoundRect(x, y, 60, 40, 6, ActiveColor);
-  tftPrint(ACENTER, "OK", x + 30, y + 8, (CurrentTheme == 7 ? White : ActiveColor), ActiveColorSmooth, 28);
+  tftPrint(ACENTER, "OK", x + 30, y + 8, (ThemeBase() == 7 ? White : ActiveColor), ActiveColorSmooth, 28);
 }
 
 static void ClearPromptOpen(int title) {                 // No / Yes prompt before a clear action
@@ -3486,7 +3565,7 @@ static void ClearPromptToggle() {
 }
 
 static void EibiProgress(byte percent) {                 // value row of the EiBi download popup
-  switch (CurrentTheme) {
+  switch (ThemeBase()) {
     case 7: OneBigLineSprite.pushImage(-11, -88, 292, 170, popupbackground_wo); break;
     default: OneBigLineSprite.pushImage(-11, -88, 292, 170, popupbackground); break;
   }
@@ -3543,7 +3622,8 @@ static bool CueMenuValue(byte previousAudiofeedback) {
         case ITEM6: return CueMenuChoice(batteryoptions, RADIO_BATTERY_CNT);
         case ITEM7: return CueMenuChoice(unit, sizeof(unitString) / sizeof(unitString[0]));
         case ITEM8: return CueMenuToggle(showclock);
-        case ITEM9: return CueMenuChoice(CurrentTheme, sizeof(Theme) / sizeof(Theme[0]));
+        case ITEM9: return CueMenuChoice(CurrentTheme, THEME_EDITOR + 1);
+        case ITEM10: return CueMenuChoice(freqfont, sizeof(FreqFont) / sizeof(FreqFont[0]));
       }
       break;
     case RDSSETTINGS:
@@ -3557,7 +3637,7 @@ static bool CueMenuValue(byte previousAudiofeedback) {
         case ITEM7: return CueMenuToggle(!radio.rds.rtbuffer);
         case ITEM8: return CueMenuToggle(radio.rds.sortaf);
         case ITEM9: return CueMenuChoice(radio.rds.fastps, 3);
-        case ITEM10: return CueMenuToggle(showlongps);
+        case ITEM10: return CueMenuChoice(showlongps, 3);
       }
       break;
     case FMSETTINGS:
@@ -3659,7 +3739,7 @@ void MenuUpDown(bool dir) {
     cuePosition(menuitem, items[menupage]);
   } else {
     const byte previousAudiofeedback = audiofeedback;
-    switch (CurrentTheme) {
+    switch (ThemeBase()) {
       case 7: OneBigLineSprite.pushImage(-11, -88, 292, 170, popupbackground_wo); break;
       default: OneBigLineSprite.pushImage(-11, -88, 292, 170, popupbackground); break;
     }
@@ -3859,10 +3939,10 @@ void MenuUpDown(bool dir) {
           case ITEM1:
             if (dir) {
               VolSet++;
-              if (VolSet > 10) VolSet = 10;
+              if (VolSet > VOL_MAX) VolSet = VOL_MAX;
             } else {
               VolSet--;
-              if (VolSet < -10) VolSet = -10;
+              if (VolSet < VOL_MIN) VolSet = VOL_MIN;
             }
 
             OneBigLineSprite.setTextDatum(TL_DATUM);
@@ -4101,16 +4181,9 @@ void MenuUpDown(bool dir) {
             break;
 
           case ITEM9:
-            if (dir) {
-              CurrentTheme ++;
-              if (CurrentTheme > sizeof(Theme) / sizeof(Theme[0]) - 1) CurrentTheme = 0;
-            } else {
-              CurrentTheme --;
-              if (CurrentTheme > sizeof(Theme) / sizeof(Theme[0]) - 1) CurrentTheme = sizeof(Theme) / sizeof(Theme[0]) - 1;
-            }
-
+            ThemeNext(dir);                                                                     // Factory themes, filled custom slots, then the editor
             doTheme();
-            switch (CurrentTheme) {
+            switch (ThemeBase()) {
               case 7:
                 OneBigLineSprite.pushImage(-11, -88, 292, 170, popupbackground_wo);
                 tft.pushImage (13, 30, 292, 170, popupbackground_wo);
@@ -4125,11 +4198,24 @@ void MenuUpDown(bool dir) {
             tft.drawRoundRect(10, 30, 300, 170, 5, ActiveColor);
             Infoboxprint(textUI(77));
             OneBigLineSprite.setTextColor(PrimaryColor, PrimaryColorSmooth, false);
-            OneBigLineSprite.drawString(Theme[CurrentTheme], 135, 0);
+            OneBigLineSprite.drawString(ThemeName(CurrentTheme), 135, 0);
             OneBigLineSprite.pushSprite(24, 118);
             showMenuOpenTouchButtons();
             break;
 
+          case ITEM10:
+            if (dir) {
+              freqfont ++;
+              if (freqfont > sizeof(FreqFont) / sizeof(FreqFont[0]) - 1) freqfont = 0;
+            } else {
+              freqfont --;
+              if (freqfont > sizeof(FreqFont) / sizeof(FreqFont[0]) - 1) freqfont = sizeof(FreqFont) / sizeof(FreqFont[0]) - 1;
+            }
+
+            OneBigLineSprite.drawString(FreqFont[freqfont], 135, 0);
+            OneBigLineSprite.pushSprite(24, 118);
+            showMenuOpenTouchButtons();
+            break;
         }
         break;
 
@@ -4243,9 +4329,15 @@ void MenuUpDown(bool dir) {
             break;
 
           case ITEM10:
-            showlongps = !showlongps;
+            if (dir) {
+              showlongps++;
+              if (showlongps > 2) showlongps = 0;
+            } else {
+              showlongps--;
+              if (showlongps > 2) showlongps = 2;
+            }
 
-            OneBigLineSprite.drawString((showlongps ? textUI(31) : textUI(30)), 135, 0);
+            OneBigLineSprite.drawString(LongPSLabel(), 135, 0);
             OneBigLineSprite.pushSprite(24, 118);
             break;
         }
@@ -4910,11 +5002,11 @@ void showMenuOpenTouchButtons() {
     tft.drawRoundRect(18, 154, 60, 40, 6, ActiveColor);
     tft.fillRoundRect(240, 154, 60, 40, 6, FrameColor);
     tft.drawRoundRect(240, 154, 60, 40, 6, ActiveColor);
-    tft.fillTriangle(52, 160, 52, 188, 38, 174, (CurrentTheme == 7 ? White : ActiveColor));
-    tft.fillTriangle(266, 160, 266, 188, 280, 174, (CurrentTheme == 7 ? White : ActiveColor));
+    tft.fillTriangle(52, 160, 52, 188, 38, 174, (ThemeBase() == 7 ? White : ActiveColor));
+    tft.fillTriangle(266, 160, 266, 188, 280, 174, (ThemeBase() == 7 ? White : ActiveColor));
     tft.fillRoundRect(130, 154, 60, 40, 6, FrameColor);
     tft.drawRoundRect(130, 154, 60, 40, 6, ActiveColor);
-    tftPrint(ACENTER, "OK", 160, 162, (CurrentTheme == 7 ? White : ActiveColor), ActiveColorSmooth, 28);
+    tftPrint(ACENTER, "OK", 160, 162, (ThemeBase() == 7 ? White : ActiveColor), ActiveColorSmooth, 28);
   }
 }
 
@@ -4922,7 +5014,6 @@ void DoMenu() {
   if (!menuopen) {
     int child = -1;
     if (menupage == MAINSETTINGS && menuitem == 0) child = DEVICESETTINGS;
-    if (menupage == DISPLAYSETTINGS && menuitem == 9) child = SCREENSETTINGS;
     if (child >= 0) {
       cueOpen();
       menupage = child;
@@ -4942,14 +5033,14 @@ void DoMenu() {
     cueOpen();
     if (menupage != INDEX) {
       menuopen = true;
-      switch (CurrentTheme) {
+      switch (ThemeBase()) {
         case 7: tft.pushImage (13, 30, 292, 170, popupbackground_wo); break;
         default: tft.pushImage (13, 30, 292, 170, popupbackground); break;
       }
       showMenuOpenTouchButtons();
 
       if (menupage == CONNECTIVITY && menuoption == ITEM3) {
-        switch (CurrentTheme) {
+        switch (ThemeBase()) {
           case 7: tft.pushImage (0, 0, 320, 240, configurationbackground_wo); break;
           default: tft.pushImage (0, 0, 320, 240, configurationbackground); break;
         }
@@ -4957,7 +5048,7 @@ void DoMenu() {
       }
     }
 
-    switch (CurrentTheme) {
+    switch (ThemeBase()) {
       case 7: OneBigLineSprite.pushImage(-11, -88, 292, 170, popupbackground_wo); break;
       default: OneBigLineSprite.pushImage(-11, -88, 292, 170, popupbackground); break;
     }
@@ -5068,7 +5159,7 @@ void DoMenu() {
             if (hardwaremodel == PORTABLE_TOUCH_ILI9341) {
               tft.fillRoundRect(240, 36, 60, 40, 6, FrameColor);
               tft.drawRoundRect(240, 36, 60, 40, 6, ActiveColor);
-              tftPrint(ACENTER, "OK", 270, 44, (CurrentTheme == 7 ? White : ActiveColor), ActiveColorSmooth, 28);
+              tftPrint(ACENTER, "OK", 270, 44, (ThemeBase() == 7 ? White : ActiveColor), ActiveColorSmooth, 28);
             }
             break;
         }
@@ -5377,10 +5468,16 @@ void DoMenu() {
           case ITEM9:
             Infoboxprint(textUI(77));
 
-            OneBigLineSprite.drawString(Theme[CurrentTheme], 135, 0);
+            OneBigLineSprite.drawString(ThemeName(CurrentTheme), 135, 0);
             OneBigLineSprite.pushSprite(24, 118);
             break;
 
+          case ITEM10:
+            Infoboxprint(textUI(85));
+
+            OneBigLineSprite.drawString(FreqFont[freqfont], 135, 0);
+            OneBigLineSprite.pushSprite(24, 118);
+            break;
         }
         break;
 
@@ -5470,7 +5567,7 @@ void DoMenu() {
           case ITEM10:
             Infoboxprint(textUI(263));
 
-            OneBigLineSprite.drawString((showlongps ? textUI(31) : textUI(30)), 135, 0);
+            OneBigLineSprite.drawString(LongPSLabel(), 135, 0);
             OneBigLineSprite.pushSprite(24, 118);
             break;
         }
@@ -5739,7 +5836,7 @@ void DoMenu() {
               }
               wc.setStaticIP(wifiStaticIP, wifiIP, wifiGateway, wifiSubnet);
               tftPrint(ACENTER, textUI(32), 155, 202, ActiveColor, ActiveColorSmooth, 16);
-              wc.startConfigurationPortal(26);
+              wc.startConfigurationPortal(MODEBUTTON);
               XDRGTK_key = XDRGTK_key_input.getValue();
               RabbitearsUser = RabbitearsUser_input.getValue();
               RabbitearsPassword = RabbitearsPassword_input.getValue();
@@ -5937,7 +6034,7 @@ void DoMenu() {
             if (hardwaremodel == PORTABLE_TOUCH_ILI9341) {
               tft.fillRoundRect(240, 36, 60, 40, 6, FrameColor);
               tft.drawRoundRect(240, 36, 60, 40, 6, ActiveColor);
-              tftPrint(ACENTER, "OK", 270, 44, (CurrentTheme == 7 ? White : ActiveColor), ActiveColorSmooth, 28);
+              tftPrint(ACENTER, "OK", 270, 44, (ThemeBase() == 7 ? White : ActiveColor), ActiveColorSmooth, 28);
             }
             break;
 
@@ -6028,7 +6125,7 @@ void DoMenu() {
       ClearMemoryRange(memstartpos, memstoppos);
       OneBigLineSprite.drawString(textUI(216), 135, 0);
       OneBigLineSprite.pushSprite(24, 118);
-      switch (CurrentTheme) {
+      switch (ThemeBase()) {
         case 7: OneBigLineSprite.pushImage(-11, -118, 292, 170, popupbackground_wo); break;
         default: OneBigLineSprite.pushImage(-11, -118, 292, 170, popupbackground); break;
       }
@@ -6049,7 +6146,7 @@ void DoMenu() {
       if (ok) {
         OneBigLineSprite.drawString(EibiSeason(), 135, 0);
         OneBigLineSprite.pushSprite(24, 118);
-        switch (CurrentTheme) {
+        switch (ThemeBase()) {
           case 7: OneBigLineSprite.pushImage(-11, -118, 292, 170, popupbackground_wo); break;
           default: OneBigLineSprite.pushImage(-11, -118, 292, 170, popupbackground); break;
         }
@@ -6059,7 +6156,7 @@ void DoMenu() {
       } else {
         OneBigLineSprite.drawString(textUI(354), 135, 0);
         OneBigLineSprite.pushSprite(24, 118);
-        switch (CurrentTheme) {
+        switch (ThemeBase()) {
           case 7: OneBigLineSprite.pushImage(-11, -118, 292, 170, popupbackground_wo); break;
           default: OneBigLineSprite.pushImage(-11, -118, 292, 170, popupbackground); break;
         }
@@ -6071,6 +6168,12 @@ void DoMenu() {
     }
     if (menupage == CONNECTIVITY && menuoption == ITEM2) {
       tryWiFi();
+    }
+
+    if (menupage == DISPLAYSETTINGS && menuoption == ITEM9 && ThemeMenuClose()) {             // The theme list ended on the editor
+      menuopen = false;
+      BuildMenu();
+      return;
     }
 
     bool prompt = (menupage == DXMODE && menuoption == ITEM10) || (menupage == AUTOMEM && menuoption == ITEM9) || (menupage == AMSETTINGS && menuoption == ITEM10);
@@ -6203,7 +6306,7 @@ void drawButton(const char* text, byte button_number, bool active, bool selected
 
 
   // Draw the button fill
-  tft.pushImage (x, y, 70, 30, (CurrentTheme == 7 ? bwselector_wo : bwselector));
+  tft.pushImage (x, y, 70, 30, (ThemeBase() == 7 ? bwselector_wo : bwselector));
 
 
   // Draw the small line at the bottom (narrower, centered, and 3px up)
@@ -6240,60 +6343,63 @@ static byte setupValue;
 static bool meterCalibrationActive;
 
 bool IsSetupPage(byte page) {
-  return page == SCREENSETTINGS || page == DEVICESETTINGS;
+  return page == DEVICESETTINGS;
 }
 int SetupMenuTitle(byte page) {
-  if (page == SCREENSETTINGS) return 337;
   if (page == DEVICESETTINGS) return 335;
   return 189 + page - 1;
 }
-// Screen: frequency font, 180 degree flip, frequency keypad, touch calibration (touch model only).
-// Device: hardware model, reverse encoder, optical encoder, invert colours,
-//         ARS display, analog meter full scale, factory reset.
-static byte ScreenItemCount() {
-  return hardwaremodel == PORTABLE_TOUCH_ILI9341 ? 4 : 3;
+// Device: hardware model, reverse encoder, optical encoder, invert colours, 180 degree flip,
+//         ARS display, analog meter full scale, touch calibration (resistive touch model),
+//         factory reset, SPI speed (when dynamic).
+enum DeviceRowId { DEV_MODEL, DEV_REVERSE, DEV_OPTICAL, DEV_INVERT, DEV_FLIP, DEV_ARS, DEV_METER, DEV_CALIBRATE, DEV_RESET, DEV_SPI, DEV_NONE };
+static byte DeviceRow(byte item) {                       // Row id of the n-th row on the page, DEV_NONE past the end
+  static const byte rows[] = {DEV_MODEL, DEV_REVERSE, DEV_OPTICAL, DEV_INVERT, DEV_FLIP, DEV_ARS, DEV_METER, DEV_CALIBRATE, DEV_RESET, DEV_SPI};
+  for (byte r : rows) {
+#ifdef ATTAKY
+    if (r == DEV_CALIBRATE) continue;                                                          // The capacitive panel needs no calibration
+#else
+    if (r == DEV_CALIBRATE && hardwaremodel != PORTABLE_TOUCH_ILI9341) continue;
+#endif
+    if (r == DEV_SPI && !dynamicspi) continue;                                                 // Dynamic SPI speed only on hardware that supports it
+    if (item == 0) return r;
+    item--;
+  }
+  return DEV_NONE;
 }
 static byte DeviceItemCount() {
-  return dynamicspi ? 8 : 7;                                                                   // Dynamic SPI speed only on hardware that supports it
+  byte n = 0;
+  while (DeviceRow(n) != DEV_NONE) n++;
+  return n;
 }
 static bool SetupIsAction(byte page, byte item) {        // yes / no prompts
-  return (page == SCREENSETTINGS && item == 3) || (page == DEVICESETTINGS && item == 6);
+  return page == DEVICESETTINGS && (DeviceRow(item) == DEV_CALIBRATE || DeviceRow(item) == DEV_RESET);
 }
 int SetupMenuLabel(byte page, byte item) {
   if (page == MAINSETTINGS && item == 0) return 334;
-  if (page == DISPLAYSETTINGS && item == 9) return 336;
-  const int screen[] = {85, 340, 331, 283};
-  const int device[] = {108, 338, 339, 341, 350, 342, 343, 81};
-  if (page == SCREENSETTINGS && item < ScreenItemCount()) return screen[item];
-  if (page == DEVICESETTINGS && item < DeviceItemCount()) return device[item];
+  static const int device[] = {108, 338, 339, 341, 340, 350, 342, 283, 343, 81};
+  if (page == DEVICESETTINGS && DeviceRow(item) != DEV_NONE) return device[DeviceRow(item)];
   return 0;
 }
 static byte SetupCurrentValue(byte page, byte item) {
-  if (page == SCREENSETTINGS) {
-    switch (item) {
-      case 0: return freqfont;
-      case 1: return displayflip;
-      case 2: return freqKeypadEnabled;
-    }
-  }
   if (page == DEVICESETTINGS) {
-    switch (item) {
-      case 0: return hardwaremodel;
-      case 1: return rotarymode;
-      case 2: return optenc;
-      case 3: return invertdisplay;
-      case 4: return arsdisplay;
-      case 7: return spispeed;
+    switch (DeviceRow(item)) {
+      case DEV_MODEL: return hardwaremodel;
+      case DEV_REVERSE: return rotarymode;
+      case DEV_OPTICAL: return optenc;
+      case DEV_INVERT: return invertdisplay;
+      case DEV_FLIP: return displayflip;
+      case DEV_ARS: return arsdisplay;
+      case DEV_SPI: return spispeed;
     }
   }
   return 0;
 }
 static String SetupValueText(byte page, byte item, byte value) {
-  if (page == SCREENSETTINGS && item == 0) return FreqFont[value];
-  if (page == DEVICESETTINGS && item == 0) return textUI(109 + value);
+  if (page == DEVICESETTINGS && DeviceRow(item) == DEV_MODEL) return textUI(109 + value);
   if (SetupIsAction(page, item)) return textUI(value ? 345 : 344);
-  if (page == DEVICESETTINGS && item == 5) return textUI(349);
-  if (page == DEVICESETTINGS && item == 7) {
+  if (page == DEVICESETTINGS && DeviceRow(item) == DEV_METER) return textUI(349);
+  if (page == DEVICESETTINGS && DeviceRow(item) == DEV_SPI) {
     if (value == SPI_SPEED_AUTO) return textUI(86);
     if (value == SPI_SPEED_DEFAULT) return String(textUI(204)) + " " + String(SPI_FREQUENCY / 1000000, DEC) + " MHz";
     return String(value * 10, DEC) + " MHz";
@@ -6301,11 +6407,11 @@ static String SetupValueText(byte page, byte item, byte value) {
   return textUI(value ? 31 : 30);
 }
 String SetupMenuValue(byte page, byte item) {
-  if (!IsSetupPage(page) || SetupIsAction(page, item) || (page == DEVICESETTINGS && item == 5)) return "";
+  if (!IsSetupPage(page) || SetupIsAction(page, item) || DeviceRow(item) == DEV_METER) return "";
   return SetupValueText(page, item, SetupCurrentValue(page, item));
 }
 static void DrawSetupValue() {
-  switch (CurrentTheme) {
+  switch (ThemeBase()) {
     case 7: OneBigLineSprite.pushImage(-11, -88, 292, 170, popupbackground_wo); break;
     default: OneBigLineSprite.pushImage(-11, -88, 292, 170, popupbackground); break;
   }
@@ -6350,7 +6456,7 @@ void SetupPrompt(int label) {
   // prompt has its second line, so without this the texts overlap (issue #968).
   // The value row and the touch buttons below are left alone.
   tft.setViewport(13, 30, 292, 88);
-  tft.pushImage(0, 0, 292, 170, CurrentTheme == 7 ? popupbackground_wo : popupbackground);
+  tft.pushImage(0, 0, 292, 170, ThemeBase() == 7 ? popupbackground_wo : popupbackground);
   tft.resetViewport();
   DrawSetupTitle(textUI(label), 48, ActiveColor, ActiveColorSmooth);
 }
@@ -6361,9 +6467,8 @@ void DrawTouchCalibrationScreen() {
   DrawSetupTitle(textUI(282), 120, ActiveColor, ActiveColorSmooth);
 }
 static byte SetupValueCount() {
-  if (menupage == SCREENSETTINGS && menuitem == 0) return sizeof(FreqFont) / sizeof(FreqFont[0]);
-  if (menupage == DEVICESETTINGS && menuitem == 0) return RADIO_HARDWARE_CNT;
-  if (menupage == DEVICESETTINGS && menuitem == 7) return SPI_SPEED_COUNT;
+  if (DeviceRow(menuitem) == DEV_MODEL) return RADIO_HARDWARE_CNT;
+  if (DeviceRow(menuitem) == DEV_SPI) return SPI_SPEED_COUNT;
   return 2;
 }
 static void CueSetupValue() {
@@ -6376,13 +6481,13 @@ void OpenSetupMenu() {
   setupValue = SetupCurrentValue(menupage, menuitem);
   menuopen = true;
   cueOpen();
-  tft.pushImage(13, 30, 292, 170, CurrentTheme == 7 ? popupbackground_wo : popupbackground);
+  tft.pushImage(13, 30, 292, 170, ThemeBase() == 7 ? popupbackground_wo : popupbackground);
   showMenuOpenTouchButtons();
   int label = SetupMenuLabel(menupage, menuitem);
-  if (menupage == SCREENSETTINGS && menuitem == 3) label = 346;
-  if (menupage == DEVICESETTINGS && menuitem == 6) label = 347;
+  if (DeviceRow(menuitem) == DEV_CALIBRATE) label = 346;
+  if (DeviceRow(menuitem) == DEV_RESET) label = 347;
   SetupPrompt(label);
-  if (menupage == DEVICESETTINGS && menuitem == 5) {
+  if (DeviceRow(menuitem) == DEV_METER) {
     meterCalibrationActive = true;
     analogWrite(SMETERPIN, 511);
   }
@@ -6408,36 +6513,31 @@ void AcceptSetupMenu() {
     BuildMenu();
     return;
   }
-  if (menupage == SCREENSETTINGS) {
-    switch (menuitem) {
-      case 0: freqfont = setupValue; break;
-      case 1: ApplyScreenFlip(setupValue); break;
-      case 2: freqKeypadEnabled = setupValue; break;
-      case 3:
-        if (setupValue && hardwaremodel == PORTABLE_TOUCH_ILI9341) RunTouchCalibration();
-        break;
-    }
-  } else if (menupage == DEVICESETTINGS) {
-    switch (menuitem) {
-      case 0: hardwaremodel = setupValue; break;
-      case 1:
+  if (menupage == DEVICESETTINGS) {
+    switch (DeviceRow(menuitem)) {
+      case DEV_MODEL: hardwaremodel = setupValue; break;
+      case DEV_REVERSE:
         rotarymode = setupValue;
         EEPROM.writeByte(EE_BYTE_ROTARYMODE, rotarymode);
         EEPROM.commit();
         break;
-      case 2:
+      case DEV_OPTICAL:
         optenc = setupValue;
         EEPROM.writeByte(EE_BYTE_OPTENC, optenc);
         EEPROM.commit();
         break;
-      case 3:
+      case DEV_INVERT:
         invertdisplay = setupValue;
         tft.invertDisplay(!invertdisplay);
         EEPROM.writeByte(EE_BYTE_INVERTDISPLAY, invertdisplay);
         EEPROM.commit();
         break;
-      case 4: ApplyArsDisplay(setupValue); break;
-      case 7:
+      case DEV_FLIP: ApplyScreenFlip(setupValue); break;
+      case DEV_ARS: ApplyArsDisplay(setupValue); break;
+      case DEV_CALIBRATE:
+        if (setupValue && hardwaremodel == PORTABLE_TOUCH_ILI9341) RunTouchCalibration();
+        break;
+      case DEV_SPI:
         spispeed = setupValue;
 #ifdef DYNAMIC_SPI_SPEED
         if (spispeed == SPI_SPEED_DEFAULT) {
@@ -6451,7 +6551,7 @@ void AcceptSetupMenu() {
         EEPROM.writeByte(EE_BYTE_SPISPEED, spispeed);
         EEPROM.commit();
         break;
-      case 6:
+      case DEV_RESET:
         if (setupValue) {
           SetupPrompt(348);
           WaitSetupControlsReleased();
@@ -6473,10 +6573,9 @@ void BackSetupMenu() {
   if (menuopen) {
     menuopen = false;
   } else {
-    byte parent = menupage == SCREENSETTINGS ? DISPLAYSETTINGS : MAINSETTINGS;
-    menuitem = menupage == SCREENSETTINGS ? 9 : 0;
-    menuoption = ITEM1 + menuitem * ITEM_GAP;
-    menupage = parent;
+    menuitem = 0;
+    menuoption = ITEM1;
+    menupage = MAINSETTINGS;
     submenu = true;
   }
   BuildMenu();

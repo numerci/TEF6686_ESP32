@@ -315,6 +315,9 @@ void TEF6686::init(byte TEF) {
     Tuner_Patch(TEF);
     delay(50);
 
+#ifdef ATTAKY
+    Tuner_Init_Clock(1);                                                                        // 9.216 MHz on the FM/AM module; GPIO15 has no sense divider there
+#else
     xtalADC = analogRead(15);
 
     if (xtalADC < XTAL_0V_ADC + XTAL_ADC_TOL) {
@@ -330,6 +333,7 @@ void TEF6686::init(byte TEF) {
       Tuner_Init_Clock(0);
       log_d("TEF668X XTAL : 4M");
     }
+#endif
     power(1);                             // Operation mode 1 = standby; the sketch switches to normal mode before the first tune
     Tuner_Init(tuner_init_tab);
   }
@@ -836,6 +840,7 @@ void TEF6686::processRDSGroup(byte showrdserrors) {
             if (rds.region == 0) strcpy(rds.stationType, PTY_EU[rds.stationTypeCode]); else strcpy(rds.stationType, PTY_USA[rds.stationTypeCode]);
 
             rds.hasTA = (bitRead(rds.rdsB, 4));                                                 // Read TA flag
+            rds.taTimer = millis();
 
             if ((bitRead(rds.rdsB, 3)) == 1) rds.MS = 1; else rds.MS = 2;                       // Read MS flag
           }
@@ -883,6 +888,9 @@ void TEF6686::processRDSGroup(byte showrdserrors) {
                   if ((rds.rdsC & 0xFF) > 0 && (rds.rdsC & 0xFF) < 205) buffer1 = (rds.rdsC & 0xFF) * 10 + 8750; else buffer1 = 0;
 
                   if (((rds.rdsC >> 8) > 0 && (rds.rdsC >> 8) < 205) && (buffer0 == doubletestfreq || buffer1 == doubletestfreq)) doublecounter++;
+                  if (afmethodB && buffer0 && buffer1 && (buffer0 == doubletestfreq) != (buffer1 == doubletestfreq)) {               // A method B pair: the list's own frequency with one AF (discussion #987)
+                    addAFBPair(doubletestfreq, buffer0 == doubletestfreq ? buffer1 : buffer0, buffer0 > buffer1);
+                  }
                   if (doublecounter > (af_number / 2)) afmethodB = true;                        // If signed frequency also appears more than once in the AF list, AF Method B detected
 
                   if (afmethodBprobe && af_counterbcheck > af_counterb) afmethodBprobe = false; // If more than counter received disable probe flag
@@ -1769,6 +1777,25 @@ void TEF6686::processRDSGroup(byte showrdserrors) {
               }
             }
 
+            if (offset == 4 && eonclean && eon[eonIndex].pi == rds.rdsD) {                                                         // AF method A of the other network: count code and AFs, coded as in group 0A (discussion #779)
+              for (uint8_t code : {uint8_t(rds.rdsC >> 8), uint8_t(rds.rdsC & 0xFF)}) {
+                if (code >= 224 && code < 250) {
+                  eon[eonIndex].afacount = code - 224;
+                  eon_mapupdate++;
+                } else if (code > 0 && code < 205 && eon[eonIndex].afan < 25) {
+                  uint16_t f = code * 10 + 8750;
+                  uint8_t pos = 0;
+                  while (pos < eon[eonIndex].afan && eon[eonIndex].afa[pos] < f) pos++;
+                  if (pos == eon[eonIndex].afan || eon[eonIndex].afa[pos] != f) {
+                    for (uint8_t k = eon[eonIndex].afan; k > pos; k--) eon[eonIndex].afa[k] = eon[eonIndex].afa[k - 1];
+                    eon[eonIndex].afa[pos] = f;
+                    eon[eonIndex].afan++;
+                    eon_mapupdate++;
+                  }
+                }
+              }
+            }
+
             if (offset > 4 && offset < 9 && eonclean && eon[eonIndex].pi == rds.rdsD) {                                           // Keep every HF > MF pair as well, for the full mapping view (discussion #779)
               uint8_t hfcode = rds.rdsC >> 8;
               uint8_t mfcode = rds.rdsC & 0xFF;
@@ -1822,6 +1849,9 @@ void TEF6686::processRDSGroup(byte showrdserrors) {
                   std::swap(eon[j].maphf, eon[j + 1].maphf);
                   std::swap(eon[j].mapmf, eon[j + 1].mapmf);
                   std::swap(eon[j].mapcount, eon[j + 1].mapcount);
+                  std::swap(eon[j].afa, eon[j + 1].afa);
+                  std::swap(eon[j].afan, eon[j + 1].afan);
+                  std::swap(eon[j].afacount, eon[j + 1].afacount);
                   std::swap(eon_buffer[j], eon_buffer[j + 1]);
                   std::swap(EONPStext[j], EONPStext[j + 1]);
                 }
@@ -1868,6 +1898,7 @@ void TEF6686::processRDSGroup(byte showrdserrors) {
             pslong_buffer[offset + 2] = rds.rdsD >> 8;                                                    // Thirth character of segment
             pslong_buffer[offset + 3] = rds.rdsD & 0xff;                                                  // Fourth character of segment
             pslong_buffer[32] = '\0';
+            rds.stationNameLongCodes = rds.rtbuffer ? "" : lpsWithCodes(pslong_buffer);                   // Raw long PS for the screen (discussion #993)
 
             byte endmarkerLPS = 32;
             bool foundendmarker = false;
@@ -1929,6 +1960,8 @@ void TEF6686::clearAFEON() {
     eon[i].mappedfreq2 = 0;
     eon[i].mappedfreq3 = 0;
     eon[i].mapcount = 0;
+    eon[i].afan = 0;
+    eon[i].afacount = 0;
     eon[i].ta = false;
     eon[i].tp = false;
     eon[i].ptyset = false;
@@ -1948,6 +1981,8 @@ void TEF6686::clearAFEON() {
   af_updatecounter = 0;
   eon_counter = 0;
   eon_mapupdate = 0;
+  afb_counter = 0;
+  afb_update = 0;
   afreset = true;
   afmethodB = false;
   afmethodBprobe = false;
@@ -1965,6 +2000,28 @@ void TEF6686::rebuildAFEON() {
   afeonrebuild = true;
 }
 
+// Keep every AF method B list, keyed by the transmitter frequency it belongs to, sorted by that
+// frequency; the AFs inside a list keep their order of arrival.
+void TEF6686::addAFBPair(uint16_t hf, uint16_t af, bool regional) {
+  uint8_t pos = 0;
+  while (pos < afb_counter && afb[pos].hf < hf) pos++;
+  if (pos == afb_counter || afb[pos].hf != hf) {
+    if (afb_counter >= AFB_LISTS) return;
+    for (uint8_t k = afb_counter; k > pos; k--) afb[k] = afb[k - 1];
+    afb[pos].hf = hf;
+    afb[pos].count = 0;
+    afb[pos].regional = 0;
+    afb_counter++;
+    afb_update++;
+  }
+  for (uint8_t k = 0; k < afb[pos].count; k++) if (afb[pos].af[k] == af) return;
+  if (afb[pos].count >= AFB_PER_LIST) return;
+  afb[pos].af[afb[pos].count] = af;
+  if (regional) afb[pos].regional |= (1 << afb[pos].count);
+  afb[pos].count++;
+  afb_update++;
+}
+
 void TEF6686::clearRDS (bool fullsearchrds) {
   devTEF_Radio_Set_RDS(fullsearchrds);
   rds.piBuffer.clear();
@@ -1972,6 +2029,7 @@ void TEF6686::clearRDS (bool fullsearchrds) {
   rds.stationName = "";
   rds.stationText = "";
   rds.stationNameLong = "";
+  rds.stationNameLongCodes = "";
   rds.stationText32 = "";
   rds.stationTextCodes = "";
   rds.stationText32Codes = "";
@@ -2066,6 +2124,7 @@ void TEF6686::clearRDS (bool fullsearchrds) {
   rds.hasRDS = false;
   rds.hasTP = false;
   rds.hasTA = false;
+  rds.taTimer = 0;
   rds.hasCT = false;
   rds.hasTMC = false;
   rds.hasAID = false;
@@ -2134,6 +2193,16 @@ void TEF6686::toneStop() {
   devTEF_Radio_Set_Wavegen(0, 0, 0);
 }
 
+// Silence: the tone generator stays the audio source, so the radio is not heard
+void TEF6686::toneSilence() {
+  devTEF_Radio_Set_Wavegen_Silent();
+}
+
+// Retunes a running tone without a click in the audio path; a second voice is optional
+void TEF6686::toneSet(int16_t amplitude1, uint16_t frequency1, int16_t amplitude2, uint16_t frequency2) {
+  devTEF_Radio_Set_Wavegen_Voices(amplitude1, frequency1, amplitude2, frequency2);
+}
+
 String TEF6686::convertToUTF8(const wchar_t* input) {
   String output;
   while (*input) {
@@ -2176,6 +2245,9 @@ String TEF6686::extractUTF8Substring(const String & utf8String, size_t start, si
       numBytes = 3;
     } else if ((currentByte >> 3) == 0x1E) {
       numBytes = 4;
+    } else {
+      utf8Index++;                                                                              // Stray continuation byte or invalid lead byte (corrupt RDS data): drop it, do not hang
+      continue;
     }
 
     if (charIndex >= start) {
@@ -2221,6 +2293,42 @@ String TEF6686::rtWithCodes(const char* buf, byte len, bool under) {
 
   wchar_t text[64 * 4 + 1] = L"";
   RDScharConverter(expanded, text, n + 1, under);
+  return convertToUTF8(text);
+}
+
+// Long PS with the control codes left visible, the same way as rtWithCodes. The long PS is
+// sent as UTF-8, so its bytes are passed on as they are; only the trailing spaces are dropped.
+String TEF6686::lpsWithCodes(const char* buf) {
+  byte end = 32;
+  while (end > 0 && buf[end - 1] == 0x20) end--;
+
+  char expanded[32 * 4 + 1];                                                                    // Worst case: every position is a control code
+  size_t n = 0;
+  for (byte i = 0; i < end; i++) {
+    uint8_t c = buf[i];
+    if (c < 0x20) {
+      const char hex[] = "0123456789ABCDEF";
+      expanded[n++] = '<';
+      expanded[n++] = hex[c >> 4];
+      expanded[n++] = hex[c & 0x0F];
+      expanded[n++] = '>';
+    } else {
+      expanded[n++] = c;
+    }
+  }
+  expanded[n] = '\0';
+  return String(expanded);
+}
+
+// Up to eight raw RDS bytes as text, through the same character table as PS and RT, so the
+// accented characters of the RDS character set show up. Control codes become a dot.
+String TEF6686::rdsBytesToUTF8(const char* buf, byte len) {
+  if (len > 8) len = 8;
+  char clean[9];
+  for (byte i = 0; i < len; i++) clean[i] = (uint8_t)buf[i] < 0x20 ? '.' : buf[i];
+  clean[len] = '\0';
+  wchar_t text[9] = L"";
+  RDScharConverter(clean, text, len + 1, false);
   return convertToUTF8(text);
 }
 

@@ -630,6 +630,7 @@ typedef struct _rds_ {
   String LICtext;
   String stationIDtext;
   String stationNameLong;
+  String stationNameLongCodes;                                                                  // Long PS with the control codes visible, shown when RT buffering is off
   String stationStatetext;
   String enhancedRTtext;
   char stationType[18];
@@ -672,6 +673,7 @@ typedef struct _rds_ {
   bool hasEnhancedRT;
   bool hasTP;
   bool hasTA;
+  unsigned long taTimer;                                                                        // When the TA flag was last read from a clean group 0, 0 since the last tune
   bool hasEON;
   bool eonTA;                                                                                   // Another network has started an announcement (latched for the main loop)
   uint16_t eonTAfreq;
@@ -703,7 +705,17 @@ typedef struct _af_ {
   bool same;
 } af_;
 
-#define EON_MAP_MAX 18                                                                          // HF > MF pairs kept per network for the full mapping view (discussion #779)
+#define AFB_LISTS 50                                                                            // AF method B lists kept for the full list view (discussion #987); 38 bytes each
+#define AFB_PER_LIST 16
+
+typedef struct _afb_ {
+  uint16_t  hf;                                                                                 // Transmitter frequency the list belongs to
+  uint16_t  af[AFB_PER_LIST];
+  uint16_t  regional;                                                                           // One bit per AF: regional variant (descending pair)
+  uint8_t   count;
+} afb_;
+
+#define EON_MAP_MAX 48                                                                          // HF > MF pairs kept per network for the full mapping view (discussion #779); 4 bytes each
 
 typedef struct _eon_ {
   uint16_t  mappedfreq;
@@ -712,6 +724,9 @@ typedef struct _eon_ {
   uint16_t  maphf[EON_MAP_MAX];                                                                 // Every transmitter frequency (HF) with its mapped frequency (MF), sorted by HF
   uint16_t  mapmf[EON_MAP_MAX];
   uint8_t   mapcount;
+  uint16_t  afa[25];                                                                            // AF method A list of the network (group 14A variant 4), sorted; 25 is the most the count code allows
+  uint8_t   afan;                                                                               // Frequencies received so far
+  uint8_t   afacount;                                                                           // Number of AFs announced by the count code, 0 when not received yet
   uint16_t  pi;
   char picode[6];
   String ps;
@@ -743,6 +758,7 @@ class TEF6686 {
     void init(byte TEF);
     void clearRDS(bool fullsearchrds);
     void clearAFEON();
+    void addAFBPair(uint16_t hf, uint16_t af, bool regional);
     void rebuildAFEON();
     void power(bool mode);
     void setAGC(uint8_t agc);
@@ -770,11 +786,17 @@ class TEF6686 {
     void tone(uint16_t time, int16_t amplitude, uint16_t frequency);
     void toneStart(int16_t amplitude, uint16_t frequency);
     void toneStop();
+    void toneSilence();
+    void toneSet(int16_t amplitude1, uint16_t frequency1, int16_t amplitude2 = 0, uint16_t frequency2 = 0);
     void extendBW(bool yesno);
     uint16_t getBlockA(void);
     String trimTrailingSpaces(String str);
+    String rdsBytesToUTF8(const char* buf, byte len);
     uint8_t af_counter;
     uint8_t eon_counter;
+    afb_ afb[AFB_LISTS];
+    uint8_t afb_counter;
+    uint8_t afb_update;                                                                         // Bumped when an AF list entry is added
     uint8_t eon_mapupdate;                                                                      // Bumped when a HF > MF pair is added
     bool afeonrebuild;                                                                          // Clear the AF and EON tables when the next group is decoded
     bool afeonrebuilt;                                                                          // That clear has happened, the AF screen must be drawn fresh
@@ -791,6 +813,7 @@ class TEF6686 {
     String convertToUTF8(const wchar_t* input);
     String extractUTF8Substring(const String& utf8String, size_t start, size_t length, bool under);
     String rtWithCodes(const char* buf, byte len, bool under);
+    String lpsWithCodes(const char* buf);
     String ucs2ToUtf8(const char* ucs2Input, size_t maxLength);
     bool psUpdateChar(uint8_t position, uint8_t input, uint8_t error, bool commit);
     void processRDSGroup(byte showrdserrors);

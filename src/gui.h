@@ -2,6 +2,7 @@
 #define GUI_H
 
 #include <Arduino.h>
+#include "pins.h"
 #include "frequency_input.h"
 #include <TFT_eSPI.h>
 #include "tft_panel.h"
@@ -9,8 +10,6 @@
 #include "WiFiConnect.h"
 #include "menugraphics.h"
 
-#define SMETERPIN       27
-#define CONTRASTPIN     2
 
 extern bool advancedRDS;
 extern bool afmethodBold;
@@ -69,7 +68,7 @@ extern bool scanmem;
 extern bool scanmute;
 extern bool setupmode;
 extern bool showclock;
-extern bool showlongps;
+extern byte showlongps;
 extern bool softmuteam;
 extern bool softmutefm;
 extern bool Stereostatusold;
@@ -161,6 +160,8 @@ extern int AMLevelOffset;
 extern int BackgroundColor;
 extern int BarInsignificantColor;
 extern int BarSignificantColor;
+extern int RDSBarSignificantColor;
+extern int RDSBarInsignificantColor;
 extern int BatteryValueColor;
 extern int BatteryValueColorSmooth;
 extern int berPercentold;
@@ -240,6 +241,9 @@ extern TFT_eSprite FrequencySprite;
 void BuildAFScreen();
 void BuildRDSStatScreen();
 void BuildMenu();
+void MenuPageBackground();                                                                       // The background picture of a menu page
+void MenuLineBackground(byte position, bool selected);
+void MenuButtonBackground();                                                                     // PSSprite: the background of a menu button of the touch model                                           // FullLineSprite: the background of a menu row, with the selector bar
 void BuildAdvancedRDS();
 extern bool modLevelForceRedraw;
 void BuildDisplay();

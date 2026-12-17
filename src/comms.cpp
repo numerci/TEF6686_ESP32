@@ -983,8 +983,8 @@ void XDRGTKRoutine() {
           // Keep it equal to the level actually applied, or the display and
           // the audio disagree.
           VolSet = (xdrvol - 40) / 10;
-          if (VolSet > 10) VolSet = 10;
-          if (VolSet < -10) VolSet = -10;
+          if (VolSet > VOL_MAX) VolSet = VOL_MAX;
+          if (VolSet < VOL_MIN) VolSet = VOL_MIN;
           radio.setVolume(VolSet);
           XDRMute = false;
         }
@@ -1135,6 +1135,7 @@ static void wifiStopServices() {
 }
 
 void tryWiFi() {
+  ResetBatteryIndicator();                                                                      // The corner shows Wi-Fi or the battery
   if (!wifi) {
     _wifiConnState = 0;
     if (_wifiServicesUp) wifiStopServices();

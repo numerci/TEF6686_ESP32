@@ -1,4 +1,6 @@
 #include "touch.h"
+#include "spectrum.h"
+#include "rds.h"
 #include "constants.h"
 #include <EEPROM.h>
 
@@ -10,6 +12,10 @@ void doTouchEvent(uint16_t x, uint16_t y) {
   }
   if (keylock) {                                                                                // Front panel locked (discussion #353)
     KeyLockFlash();
+    return;
+  }
+  if (spectrumvisible) {
+    SpectrumTouch(x, y);
     return;
   }
   if (seek) radio.setUnMute();
@@ -159,13 +165,14 @@ void doTouchEvent(uint16_t x, uint16_t y) {
     }
 
     if (!BWtune && !menu && !advancedRDS && !seek && !afscreen && !rdsstatscreen) {   // Normal radio mode
+      if (band == BAND_SW && showSWMIBand && x >= 46 && x < 93 && y >= 46 && y < 65 && SpectrumSWGrid()) return;   // Metre band label: the grid
       if (x > 0 && x < 320 && y > 180 && y < 240 && band < BAND_GAP) {    // -----------------
         leave = true;
         BuildAdvancedRDS();                                               // Switch to Advanced RDS View
         return;
       } else if (x > 60 && x < 240 && y > 40 && y < 100) {
         touchrepeat = false;
-        if (tunemode == TUNE_MEM || !freqKeypadEnabled) {
+        if (tunemode == TUNE_MEM) {
           doBandToggle();
         } else {
           OpenFreqInput(0);
@@ -189,6 +196,11 @@ void doTouchEvent(uint16_t x, uint16_t y) {
         BuildAFScreen();
         return;
       }
+    }
+
+    if (!BWtune && !menu && !advancedRDS && !seek && rdsstatscreen && !scandxmode) {            // Statistics: the group decoder
+      StatTouch(x, y);
+      return;
     }
 
     if (!BWtune && !menu && !advancedRDS && !seek && afscreen) {

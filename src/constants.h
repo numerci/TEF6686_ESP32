@@ -1,7 +1,18 @@
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wunused-variable"
 
-#define VERSION "v2.20.13"
+#include "config.h"
+#ifdef ATTAKY
+#include "attaky.h"                                                                             // Keys, touch and fuel gauge over I2C
+#define VOL_MIN                     ATTAKY_VOL_MIN
+#define VOL_MAX                     ATTAKY_VOL_MAX
+#else
+#define ReadButton(pin)             digitalRead(pin)                                            // Buttons are plain GPIO on the reference hardware
+#define VOL_MIN                     -10
+#define VOL_MAX                     10
+#endif
+
+#define VERSION "v2.20.14"
 
 #define OFF                         0
 #define REVERSE                     false
@@ -224,9 +235,9 @@
 #define EE_CHECKBYTE_VALUE            20     // 0 ~ 255,add new entry, change for new value
 #define EE_PRESETS_FREQUENCY          0     // Default value when memory channel should be skipped!
 #ifdef HAS_AIR_BAND
-#define EE_TOTAL_CNT                  2440  // Total occupied eeprom bytes
+#define EE_TOTAL_CNT                  2501  // Total occupied eeprom bytes
 #else
-#define EE_TOTAL_CNT                  2435  // Total occupied eeprom bytes
+#define EE_TOTAL_CNT                  2496  // Total occupied eeprom bytes
 #endif
 
 #define EE_PRESETS_BAND_START         0     // 99 * 1 byte
@@ -364,7 +375,6 @@
 #define EE_UINT16_WIFI_SUBNET         2296
 #endif
 #ifdef HAS_AIR_BAND
-#define EE_BYTE_FREQ_KEYPAD           2305
 #define EE_BYTE_ARS_DISPLAY           2306
 #define EE_BYTE_NTPOFFSET_MIN         2307
 #define EE_SNAKE_SCORES               2308  // 5 x (2 bytes score, 3 letters, 1 spare)
@@ -375,8 +385,10 @@
 #define EE_BYTE_EONTA                 2437
 #define EE_BYTE_FIXEDSQUELCH          2438
 #define EE_BYTE_SQUELCHLEVEL          2439
+#define EE_TEFBROS_SCORES             2440  // 5 x 6 bytes
+#define EE_BYTE_GAMES_MUSIC           2470
+#define EE_RDSQUIZ_SCORES             2471  // 5 x 6 bytes
 #else
-#define EE_BYTE_FREQ_KEYPAD           2300
 #define EE_BYTE_ARS_DISPLAY           2301
 #define EE_BYTE_NTPOFFSET_MIN         2302
 #define EE_SNAKE_SCORES               2303  // 5 x (2 bytes score, 3 letters, 1 spare)
@@ -387,6 +399,9 @@
 #define EE_BYTE_EONTA                 2432
 #define EE_BYTE_FIXEDSQUELCH          2433
 #define EE_BYTE_SQUELCHLEVEL          2434
+#define EE_TEFBROS_SCORES             2435  // 5 x 6 bytes
+#define EE_BYTE_GAMES_MUSIC           2465
+#define EE_RDSQUIZ_SCORES             2466  // 5 x 6 bytes
 #endif
 // End of EEPROM index defines
 
@@ -411,7 +426,7 @@ enum LONGBANDBUTTONPRESS {
   STANDBY = 0, SCREENOFF
 };
 
-enum menupage {INDEX, MAINSETTINGS, AUDIOSETTINGS, DISPLAYSETTINGS, RDSSETTINGS, FMSETTINGS, AMSETTINGS, CONNECTIVITY, DXMODE, AUTOMEM, SCREENSETTINGS, DEVICESETTINGS
+enum menupage {INDEX, MAINSETTINGS, AUDIOSETTINGS, DISPLAYSETTINGS, RDSSETTINGS, FMSETTINGS, AMSETTINGS, CONNECTIVITY, DXMODE, AUTOMEM, DEVICESETTINGS
               };
 
 enum AUTOMEMPIMODES {
