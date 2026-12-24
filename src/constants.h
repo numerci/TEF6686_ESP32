@@ -357,7 +357,7 @@
 
 static const char* const unitString[] = {"dBμV", "dBf", "dBm"};
 static const char* const FreqFont[] = {"Classic", "Roubenstil", "Motoya", "Aura2", "Modern"};
-static const char* const Theme[] = {"Essence", "Cyan", "Crimson", "Monochrome", "Volcano", "Dendro", "Sakura", "Whiteout", "Tangerine", "Ocean", "Indigo", "Queer", "GoldBrite", "Bubblegum", "Aurora", "Ember", "Glacier"};
+static const char* const Theme[] = {"Essence", "Cyan", "Crimson", "Monochrome", "Volcano", "Dendro", "Sakura", "Whiteout", "Tangerine", "Ocean", "Indigo", "Mint", "GoldBrite", "Bubblegum", "Aurora", "Ember", "Glacier"};
 #define FM_FILTERS 21
 static const uint16_t FMWidths[FM_FILTERS + 1] = {0, 56, 64, 72, 84, 97, 114, 133, 151, 168, 184, 200, 217, 236, 254, 287, 311, 48, 42, 36, 32, 28};   // kHz of an FM filter (BWset); the last five are own filters
 #define BW_FM_AUTO 22                               // Cursor positions of the bandwidth selector, see BWSelectorOpen()

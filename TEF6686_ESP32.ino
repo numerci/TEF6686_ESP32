@@ -3379,7 +3379,7 @@ void ShowRDSLogo(bool status) {
         tft.fillRect(68, 5, 35, 22, BackgroundColor);
         drawIcon(70, 5, SlideshowLogo, 30, 22, status ? RDSColor : GreyoutColor);
       } else if (status) {
-        drawIcon(68, 5, RDSLogo, 35, 22, RDSColor);
+        drawIcon(68, 5, RDSLogo, 35, 22, White);
       } else {
         drawIcon(68, 5, RDSLogo, 35, 22, GreyoutColor);
       }
